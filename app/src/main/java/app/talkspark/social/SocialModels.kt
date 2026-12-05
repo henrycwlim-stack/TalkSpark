@@ -78,7 +78,13 @@ enum class DrillCheck(val label: String, val tip: String) {
     TRADE_OFF("Names the trade-off", "Say what you gain AND what you give up (“at the cost of…”)."),
     BRIDGE("Acknowledge & bridge", "Acknowledge the question, then bridge: “What matters most here is…”."),
     NO_HEDGES("No hedging", "Drop “I think / maybe / just / sort of” — state it."),
-    CLEAR_ASK("Clear ask", "End with exactly what you need, from whom, by when.")
+    CLEAR_ASK("Clear ask", "End with exactly what you need, from whom, by when."),
+    STORY_ARC("Tension up front", "State the complication and the resolution in your first 20 seconds."),
+    STAKES("Quantified stakes", "Put a number on the financial, regulatory or reputational impact."),
+    CONTRAST("Contrast", "Show where we are vs. where we must be — or the cost of doing nothing."),
+    VISUAL_ANCHOR("Uses the visual", "Point the room at your one chart: “This line shows…”."),
+    ABT_SHAPE("And–But–Therefore", "One sentence: [fact] and [fact], but [tension], therefore [action]."),
+    NO_JOURNEY("No chronology", "Cut “first we… then we…” — skip how the work was done.")
 }
 
 /** Built-in content only (not persisted), so it isn't @Serializable. */
@@ -139,7 +145,14 @@ data class SocialState(
     val drills: List<DrillResult> = emptyList(),
     val chats: List<CoachChat> = emptyList(),
     val translations: Map<String, StoryLesson> = emptyMap(),
-    val scripts: List<ScriptEdit> = emptyList()
+    val scripts: List<ScriptEdit> = emptyList(),
+    val stories: List<StoryBuild> = emptyList(),
+    val storyStages: Map<String, Long> = emptyMap(),     // stage id → last completed
+    val routineWeeks: List<String> = emptyList(),         // ISO week keys, e.g. 2026-W49
+    val routineAbt: String = "",
+    val pacingRuns: List<PacingRun> = emptyList(),
+    val soWhatLadders: List<SoWhatLadder> = emptyList()
 ) {
     val activeChallenges: List<PracticeChallenge> get() = challenges.filter { it.doneAt == null }
+    val routineStreak: Int get() = StoryProgram.weekStreak(routineWeeks)
 }

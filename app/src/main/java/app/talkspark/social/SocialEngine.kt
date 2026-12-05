@@ -105,6 +105,7 @@ object SocialEngine {
             .let { n -> if ("like" in FILLERS) n - Regex("\\bi like\\b|\\bwould like\\b|\\blike to\\b").findAll(lower).count() else n }
             .coerceAtLeast(0)
 
+        val story by lazy { StoryAnalyzer.analyze(text) }
         fun passes(c: DrillCheck): Boolean = when (c) {
             DrillCheck.ASK_QUESTION -> "?" in text || sentencesOf(lower).any { s -> QUESTION_START.any { s.trimStart().startsWith("$it ") } }
             DrillCheck.GIVES_REASON -> Regex("\\b(because|so that|since|as i|so i)\\b").containsMatchIn(lower)
@@ -124,6 +125,12 @@ object SocialEngine {
                 Regex("\\b(what matters|the key (point|thing|difference)|what i can tell you|the bigger picture|what's different|here's what|what we're doing|let me focus|the real question|what i'd focus on)\\b").containsMatchIn(lower)
             DrillCheck.NO_HEDGES -> ExecLanguage.findings(text).count { it.shift.category == ShiftCategory.HEDGE || it.shift.category == ShiftCategory.MINIMIZER } <= words.size / 60
             DrillCheck.CLEAR_ASK -> Regex("\\b(i need|we need|i'm asking|we're asking|please (approve|confirm|review|decide)|approve|approval|sign[- ]off|decision|by (monday|tuesday|wednesday|thursday|friday|tomorrow|end of|next|\\d))").containsMatchIn(lower)
+            DrillCheck.STORY_ARC -> story.openingHasTension && (story.openingHasResolution || story.hasResolution)
+            DrillCheck.STAKES -> story.stakes.quantified && story.stakes.types.any { it != StakeType.OPERATIONAL }
+            DrillCheck.CONTRAST -> story.stakes.contrast
+            DrillCheck.VISUAL_ANCHOR -> story.visualAnchor
+            DrillCheck.ABT_SHAPE -> story.abt
+            DrillCheck.NO_JOURNEY -> story.journeySentences.isEmpty()
         }
 
         val passed = drill.checks.filter { passes(it) }

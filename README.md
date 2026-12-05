@@ -71,7 +71,7 @@ This tab builds breadth of knowledge so you always have something interesting to
 
 This tab teaches social skills through short illustrated stories and daily real-world practice. It is not unscripted voice role-play.
 
-**8 story courses, 41 lessons** (`social/Curriculum.kt`): Conversation Fundamentals, Charisma, Making Friends, Workplace Communication, Dating, Dating for Women, and Texting & DMs, plus Executive Presence.
+**8 story courses, 45 lessons** (`social/Curriculum.kt`): Conversation Fundamentals, Charisma, Making Friends, Workplace Communication, Dating, Dating for Women, and Texting & DMs, plus Executive Presence.
 - Each lesson is a short illustrated story built around one published study. The citation is shown, e.g. Huang et al. 2017 on follow-up questions, Boothby et al. 2018 on the liking gap, Kumar & Epley 2021 on calling instead of texting.
 - After the story come the finding, why it works, a quick check question, and **something to practice today**.
 - Findings are paraphrased conservatively, and debated results (e.g. the suspension-bridge study) are flagged as such.
@@ -107,6 +107,50 @@ These tools coach high-impact communication (`social/Executive.kt`):
   - **Rehearse aloud** (text-to-speech).
 
   The editor never invents facts: missing evidence becomes `[ADD: …]`. Without an AI key, a deterministic offline clean-up runs instead.
+
+### Persuasive Storytelling (inside Executive Presence)
+This teaches decision-driven strategic framing rather than creative narrative (`social/Storytelling.kt`, `social/VocalAnalyzer.kt`). Senior executives buy stories that diagnose an urgent tension, quantify the stakes and present a clear resolution, not a chronological account of how the work was done.
+- **Three structures**, each with a template, an example and a practice button:
+  - **SCR (Situation–Complication–Resolution)**, Minto's Pyramid Principle.
+  - **ABT (And–But–Therefore)**.
+  - **Data–Tension–Insight**: one metric, a contrast and one human example.
+- **4 research lessons:**
+  - Minto 1987, the Pyramid Principle.
+  - Olson 2015, ABT.
+  - Small, Loewenstein & Slovic 2007, the identifiable-victim effect.
+  - Kahneman & Tversky 1979, loss framing, with the debate about its size noted.
+- **Story analyser (offline).** It reports:
+  - whether the Complication and Resolution land in the **first 20 seconds** (~47 words at 140 wpm);
+  - which **journey/chronology** sentences to cut ("first we… then we… in March…");
+  - **stakes**: financial, regulatory, reputational or operational; whether they're quantified; urgency; and contrast;
+  - whether there's an ABT sentence;
+  - a decision-readiness score.
+- **Story builder.** Paste deck text or notes and the AI returns:
+  - S/C/R and an ABT sentence;
+  - a tension arc: metric, now vs. must-be, cost of inaction vs. upside, and a human example;
+  - the opening 20 seconds and a 2-minute spoken script;
+  - the journey it cut, 3 "So what?" challenges with answers, and a single visual anchor.
+
+  It never invents numbers; gaps become `[ADD: …]`. Offline, it reorders tension-first and cuts the journey. There is also a guided **SCR composer** with live checks on each part.
+- **Four progressive drills:**
+  1. **De-chronologise a real update:** paste it, see your first 20 seconds, quick-reorder or AI rebuild. Passing all three opening checks completes it.
+  2. **One slide, no bullets:** describe your single visual, then dictate a 2-minute pitch (appends across pauses). It's scored on arc, stakes, contrast, use of the visual, no chronology and a clear ask.
+  3. **Contrast & stakes calibration:** a sceptical executive (AI, or an offline rule ladder) keeps asking "So what?", "At what cost?" and "Why now?" until you state quantified financial, regulatory or reputational impact with timing and contrast.
+  4. **Pacing lab:** record a 90-second delivery on the phone. On-device analysis measures:
+     - pace (wpm);
+     - pauses ≥ 1.5 s, and whether you held one after the **Complication**;
+     - the longest stretch without a pause;
+     - pitch direction at phrase endings (target ≥ 60% falling).
+
+     It shows a timeline and lets you play the recording back. There's also optional **video** capture (90 s) with a 6-point review checklist. Audio never leaves the device.
+- **15-minute weekly routine:**
+  1. Write the core message as one ABT sentence (validated).
+  2. Record it.
+  3. Cut qualifiers ("basically", "essentially", "I feel like"…), with one tap.
+  4. Deliver without notes, with a speech-recall check.
+
+  The routine has its own weekly streak.
+- **4 storytelling speaking drills** and links to **The Ariel Group**, **Duarte** and **Minto Pyramid Principle** workshops (reference only).
 
 **Habit mechanics** (shared with Learn)
 - XP and daily streaks.
@@ -154,7 +198,8 @@ app/src/main/java/app/talkspark/
 ├── net/         Http, WeatherService, HolidayService, NewsService (RSS), ContextBuilder
 ├── engine/      TopicLibrary (templates), RuleEngine (scoring + assembly), SafetyFilter
 ├── ai/          AiRouter (multi-provider + fallback + test), ClaudeService, GeminiService, OpenAiCompatService (Grok/OpenAI/DeepSeek/Mistral/OpenRouter/custom), AiPayload, PromptBuilder
-├── social/      SocialModels, Curriculum (35 lessons, 7 scenarios, 14 drills), SocialEngine, Languages, SocialRepository
+├── social/      SocialModels, Curriculum (45 lessons, 8 scenarios, 23 drills), SocialEngine, Languages, Executive, Storytelling, VocalAnalyzer, SocialRepository
+├── media/       VoiceRecorder (16 kHz PCM capture, WAV, playback)
 ├── widget/      StreakWidget (home-screen widget)
 ├── learn/       LearnModels, CourseGenerator, WikiCourseBuilder, DiscoverDeck, Gamification, Narrator (TTS), InfographicRenderer, LearnRepository
 └── ui/          MainViewModel, AppRoot (bottom nav), Components, theme/, screens/

@@ -290,7 +290,34 @@ object Frameworks {
                 "Now what?" to "The action and ask: “We've rerun it; I need IT to patch the job by 3pm.”"
             ),
             "Overnight reconciliation failed for two entities. That puts month-end close at risk by a day. We've rerun it manually, and I need IT to patch the job by 3pm today.",
-            "Keep each part to one or two sentences.")
+            "Keep each part to one or two sentences."),
+        Framework("scr", "Situation–Complication–Resolution (Minto)", "🏛️",
+            "Board papers, steering committees, audit and risk findings — any story that must end in a decision.",
+            listOf(
+                "Situation" to "ONE sentence of agreed baseline: “Our control environment met all regulatory benchmarks last year.”",
+                "Complication" to "The disruption, quantified: “However, rapid AI deployment across three business lines has outpaced our legacy review cycle, creating a blind spot.”",
+                "Resolution" to "The decisive action and timeframe: “Transitioning to continuous, risk-based assurance closes this gap within two quarters.”"
+            ),
+            "Our regional control environment met all regulatory benchmarks last year. However, rapid AI deployment across three business lines has outpaced our legacy review cycle, creating a blind spot. Transitioning to continuous, risk-based assurance closes this gap within two quarters.",
+            "Don't narrate how the team found the issue. The Situation is one sentence; the energy goes into the Complication."),
+        Framework("abt", "And–But–Therefore (ABT)", "➡️",
+            "Opening line of any update, email subject, elevator pitch — your core message in one breath.",
+            listOf(
+                "And" to "Agreement: two facts the room already accepts.",
+                "But" to "Tension: the problem that creates urgency.",
+                "Therefore" to "Action: what we're doing or what you need to decide."
+            ),
+            "We have standardised 80% of our global workflows, and the remaining 20% are in scope this year, but fragmented data handoffs still delay risk visibility by three weeks; therefore, we are centralising intake onto a single platform in Q2.",
+            "“And, and, and” is a list, not a story. Without the “But” there's no reason to act."),
+        Framework("dti", "Data–Tension–Insight arc", "📈",
+            "Turning a dashboard or analysis into something executives feel — budget asks, risk escalations.",
+            listOf(
+                "Data" to "ONE critical metric — not ten.",
+                "Tension" to "Contrast: where we are vs. where we must be; the cost of inaction vs. the upside of action.",
+                "Insight" to "Ground it in one human or operational example so the number becomes tangible."
+            ),
+            "Risk visibility lags by 21 days; our appetite statement says 5. Every week of lag is a week a breach can grow unseen — last quarter a mis-booked trade sat for 19 days before anyone saw it. Centralising intake gets us to 5 days by Q3.",
+            "Executives remember one number and one story. Pick the metric that best shows the gap.")
     )
 }
 

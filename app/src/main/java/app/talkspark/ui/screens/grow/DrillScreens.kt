@@ -95,7 +95,7 @@ fun DrillScreen(vm: SocialViewModel, drill: SpeakingDrill) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
-        BackHeader("🎙️ ${drill.title}", "${drill.track.emoji} ${drill.track.label} · aim for ${drill.targetWords.first}–${drill.targetWords.last} words") { vm.go(GrowScreen.Drills) }
+        BackHeader("🎙️ ${drill.title}", "${drill.track.emoji} ${drill.track.label} · aim for ${drill.targetWords.first}–${drill.targetWords.last} words") { vm.back() }
         Column(Modifier.padding(horizontal = 16.dp)) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {

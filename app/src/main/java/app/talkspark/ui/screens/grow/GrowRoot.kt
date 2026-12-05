@@ -61,6 +61,13 @@ fun GrowRoot(vm: SocialViewModel) {
             GrowScreen.ExecLanguage -> ExecLanguageScreen(vm)
             GrowScreen.ExecStudio -> ScriptStudioScreen(vm)
             GrowScreen.ExecImpromptu -> ImpromptuScreen(vm)
+            GrowScreen.StoryHub -> StoryHubScreen(vm)
+            GrowScreen.StoryBuilder -> StoryBuilderScreen(vm)
+            GrowScreen.StoryDechrono -> DechronoScreen(vm)
+            GrowScreen.StoryOneSlide -> OneSlideScreen(vm)
+            GrowScreen.StorySoWhat -> SoWhatScreen(vm)
+            GrowScreen.StoryPacing -> PacingLabScreen(vm)
+            GrowScreen.StoryRoutine -> RoutineScreen(vm)
         }
         if (ui.busy) {
             Box(

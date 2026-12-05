@@ -30,6 +30,17 @@ import app.talkspark.social.ScriptEdit
 import app.talkspark.social.ScriptLength
 import app.talkspark.social.ScriptStudio
 import app.talkspark.social.SpeakingDrill
+import app.talkspark.social.PacingReport
+import app.talkspark.social.SoWhatLadder
+import app.talkspark.social.StoryAnalyzer
+import app.talkspark.social.StoryBuild
+import app.talkspark.social.StoryChallenge
+import app.talkspark.social.StoryCoach
+import app.talkspark.social.StoryProgram
+import app.talkspark.social.VocalAnalyzer
+import app.talkspark.media.VoiceRecorder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +65,13 @@ sealed interface GrowScreen {
     data object ExecLanguage : GrowScreen
     data object ExecStudio : GrowScreen
     data object ExecImpromptu : GrowScreen
+    data object StoryHub : GrowScreen
+    data object StoryBuilder : GrowScreen
+    data object StoryDechrono : GrowScreen
+    data object StoryOneSlide : GrowScreen
+    data object StorySoWhat : GrowScreen
+    data object StoryPacing : GrowScreen
+    data object StoryRoutine : GrowScreen
 }
 
 data class GrowReward(val xp: Int, val title: String, val detail: String, val streak: Int, val levelUp: Int?)
@@ -77,7 +95,14 @@ data class GrowUi(
     val coachSending: Boolean = false,
     val message: String? = null,
     val script: ScriptEdit? = null,
-    val impromptu: ImpromptuQuestion? = null
+    val impromptu: ImpromptuQuestion? = null,
+    val story: StoryBuild? = null,
+    val ladder: List<StoryChallenge> = emptyList(),
+    val ladderLanded: Boolean = false,
+    val ladderThinking: Boolean = false,
+    val pacing: PacingReport? = null,
+    val pacingScript: String = "",
+    val analysing: Boolean = false
 )
 
 class SocialViewModel(app: Application) : AndroidViewModel(app) {
@@ -111,12 +136,20 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------ navigation
     fun go(s: GrowScreen) {
         narratorInstance?.pause()
-        _ui.update { it.copy(screen = s, lastDrill = if (s is GrowScreen.Drill) it.lastDrill else null) }
+        if (s != GrowScreen.StoryPacing) recorderInstance?.stopPlayback()
+        _ui.update { it.copy(screen = s, lastDrill = if (s is GrowScreen.Drill || s == GrowScreen.StoryOneSlide) it.lastDrill else null) }
     }
     fun back() = go(when (val s = _ui.value.screen) {
         is GrowScreen.Story -> Curriculum.byId(s.lessonId)?.let { GrowScreen.TrackList(it.track) } ?: GrowScreen.Home
         is GrowScreen.Scenario -> GrowScreen.Scenarios
-        is GrowScreen.Drill -> if (Curriculum.drill(s.id)?.track == Track.EXECUTIVE) GrowScreen.Exec else GrowScreen.Drills
+        is GrowScreen.Drill -> when {
+            s.id.startsWith("dr-st-") -> GrowScreen.StoryHub
+            Curriculum.drill(s.id)?.track == Track.EXECUTIVE -> GrowScreen.Exec
+            else -> GrowScreen.Drills
+        }
+        GrowScreen.StoryHub -> GrowScreen.Exec
+        GrowScreen.StoryBuilder, GrowScreen.StoryDechrono, GrowScreen.StoryOneSlide, GrowScreen.StorySoWhat,
+        GrowScreen.StoryPacing, GrowScreen.StoryRoutine -> GrowScreen.StoryHub
         is GrowScreen.CoachThread -> GrowScreen.Coach
         GrowScreen.ExecLanguage, GrowScreen.ExecStudio, GrowScreen.ExecImpromptu -> GrowScreen.Exec
         else -> GrowScreen.Home
@@ -239,11 +272,12 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     fun submitDrill(drill: SpeakingDrill, transcript: String) {
         if (transcript.isBlank()) return
         val fb = SocialEngine.score(drill, transcript)
-        val result = DrillResult(drillId, transcript.trim(), fb)
+        val result = DrillResult(drill.id, transcript.trim(), fb)
         _ui.update { it.copy(lastDrill = result, drillAiLoading = aiAvailable) }
         viewModelScope.launch {
             repo.update { s -> s.copy(drills = (listOf(result) + s.drills).take(100)) }
             reward(10 + fb.score / 10, drill.title, "Drill score: ${fb.score}/100")
+            if (drill.id == "dr-st-oneslide" && fb.score >= 70) completeStage("oneslide")
             if (aiAvailable) {
                 try {
                     val notes = SocialEngine.aiDrillFeedback(settings.value, drill, transcript)
@@ -291,9 +325,121 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Read a script aloud for rehearsal (one segment per paragraph). */
     fun rehearse(text: String) {
-        val paras = text.split(Regex("\n\s*\n|\n")).map { it.trim() }.filter { it.isNotBlank() }
+        val paras = text.split(Regex("\n\\s*\n|\n")).map { it.trim() }.filter { it.isNotBlank() }
         narrator.loadSegments(paras.mapIndexed { i, p -> Narrator.Segment("Part ${i + 1}", p) }, 0.95f, locale)
         narrator.play()
+    }
+
+    // ------------------------------------------------------------------ persuasive storytelling
+    fun buildStory(material: String, audience: String, decision: String, useAi: Boolean) {
+        if (material.isBlank()) return
+        viewModelScope.launch {
+            val result = if (useAi && aiAvailable) {
+                _ui.update { it.copy(busy = true, busyText = "Restructuring into a decision-driven story…") }
+                try {
+                    StoryCoach.build(settings.value, material, audience, decision)
+                } catch (e: Exception) {
+                    _ui.update { it.copy(message = "AI story builder unavailable (${e.message?.take(80)}) — showing offline restructure") }
+                    StoryCoach.offline(material, audience, decision)
+                }
+            } else StoryCoach.offline(material, audience, decision)
+            repo.update { s -> s.copy(stories = (listOf(result) + s.stories).take(30)) }
+            _ui.update { it.copy(busy = false, story = result, screen = GrowScreen.StoryBuilder) }
+            reward(15, "Story restructured", result.complication.take(80))
+        }
+    }
+
+    fun openStory(b: StoryBuild?) = _ui.update { it.copy(story = b) }
+    fun deleteStory(id: String) = viewModelScope.launch {
+        repo.update { s -> s.copy(stories = s.stories.filterNot { it.id == id }) }
+        _ui.update { u -> if (u.story?.id == id) u.copy(story = null) else u }
+    }
+
+    fun completeStage(id: String) = viewModelScope.launch {
+        val stage = StoryProgram.stages.firstOrNull { it.id == id } ?: return@launch
+        val first = id !in state.value.storyStages
+        repo.update { s -> s.copy(storyStages = s.storyStages + (id to System.currentTimeMillis())) }
+        reward(if (first) 25 else 10, "Stage ${stage.number} · ${stage.title}", stage.goal)
+    }
+
+    // "So what? / At what cost?" ladder
+    fun startLadder(observation: String = "") {
+        _ui.update { it.copy(ladder = emptyList(), ladderLanded = false, ladderThinking = false) }
+        if (observation.isNotBlank()) ladderSay(observation)
+    }
+
+    fun ladderSay(statement: String) {
+        val text = statement.trim()
+        if (text.isBlank() || _ui.value.ladderThinking || _ui.value.ladderLanded) return
+        val history = _ui.value.ladder
+        _ui.update { it.copy(ladder = history + StoryChallenge("", text), ladderThinking = true) }
+        viewModelScope.launch {
+            val offline = StoryAnalyzer.soWhat(text)
+            var reply: String = offline ?: "LANDS: quantified impact, a timeframe and a clear contrast — that's an executive-grade statement."
+            if (aiAvailable) {
+                try {
+                    val turns = buildList {
+                        history.forEach { add(Turn(Turn.USER, it.answer)); add(Turn(Turn.ASSISTANT, it.challenge)) }
+                        add(Turn(Turn.USER, text))
+                    }
+                    val out = AiRouter.complete(settings.value, StoryCoach.soWhatSystem(language), turns, search = false, maxTokens = 400).text.trim()
+                    if (out.isNotBlank()) reply = out
+                } catch (_: Exception) { /* offline reply stands */ }
+            }
+            val landed = reply.startsWith("LANDS", ignoreCase = true)
+            val shown = if (landed) reply.substringAfter(":", reply).trim() else reply
+            val ladder = history + StoryChallenge(shown, text)
+            _ui.update { it.copy(ladder = ladder, ladderThinking = false, ladderLanded = landed) }
+            if (landed) {
+                repo.update { s -> s.copy(soWhatLadders = (listOf(SoWhatLadder(turns = ladder, landed = true)) + s.soWhatLadders).take(30)) }
+                completeStage("stakes")
+            }
+        }
+    }
+
+    // Pacing lab (audio stays on the device)
+    private var recorderInstance: VoiceRecorder? = null
+    val recorder: VoiceRecorder get() = recorderInstance ?: VoiceRecorder(getApplication<Application>()).also { recorderInstance = it }
+
+    fun setPacingScript(text: String) = _ui.update { it.copy(pacingScript = text) }
+
+    fun startRecording(maxSec: Int = 90): Boolean {
+        _ui.update { it.copy(pacing = null) }
+        return recorder.start(maxSec) { viewModelScope.launch { stopRecording() } }.also { ok ->
+            if (!ok) _ui.update { it.copy(message = "Couldn't open the microphone") }
+        }
+    }
+
+    fun stopRecording() = viewModelScope.launch {
+        val pcm = withContext(Dispatchers.IO) { recorder.stop() } ?: return@launch
+        _ui.update { it.copy(analysing = true) }
+        val script = _ui.value.pacingScript
+        val words = script.split(Regex("\\s+")).count { w -> w.any(Char::isLetterOrDigit) }.takeIf { it > 0 }
+        val comp = if (words != null) StoryAnalyzer.complicationWordIndex(script) else null
+        val report = withContext(Dispatchers.Default) {
+            VocalAnalyzer.analyze(VocalAnalyzer.pcm16ToDoubles(pcm), VoiceRecorder.RATE, words, comp)
+        }
+        repo.update { s -> s.copy(pacingRuns = (listOf(report.toRun()) + s.pacingRuns).take(60)) }
+        _ui.update { it.copy(pacing = report, analysing = false) }
+        if (report.speakingSec >= 15) {
+            reward(10 + report.score / 10, "Delivery analysed", "Pacing score ${report.score}/100")
+            if (report.speakingSec >= 45) completeStage("pacing")
+        }
+    }
+
+    fun videoReviewed(checked: Int) = viewModelScope.launch {
+        reward(10 + checked * 2, "Video reviewed", "$checked of 6 delivery checks ticked")
+    }
+
+    // 15-minute weekly routine
+    fun saveRoutineAbt(text: String) = viewModelScope.launch { repo.update { it.copy(routineAbt = text) } }
+
+    fun completeRoutine(abt: String) = viewModelScope.launch {
+        val week = StoryProgram.weekKey()
+        val already = week in state.value.routineWeeks
+        repo.update { s -> s.copy(routineAbt = abt, routineWeeks = (s.routineWeeks + week).distinct().takeLast(104)) }
+        if (!already) reward(30, "Weekly routine done", "Streak: ${StoryProgram.weekStreak(state.value.routineWeeks)} week(s)")
+        else _ui.update { it.copy(message = "Already logged this week — nice extra rep") }
     }
 
     // ------------------------------------------------------------------ coach chat (with history)
@@ -348,6 +494,7 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         narratorInstance?.release()
+        recorderInstance?.release()
         super.onCleared()
     }
 }

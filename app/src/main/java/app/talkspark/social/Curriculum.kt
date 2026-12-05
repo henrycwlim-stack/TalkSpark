@@ -541,6 +541,59 @@ object Curriculum {
             s(MEETING, "Asked if the system will be ready, Lucas says, “Hopefully, if nothing goes wrong…”", NERVOUS, THINKING, "Hopefully…"),
             s(MEETING, "His peer answers the next question: “80% confident for May. The one risk is vendor testing — I'll know by the 10th.”", HAPPY, SURPRISED, "80% confident — I'll know by the 10th."),
             s(MEETING, "The steering committee asks her to lead the next phase.", HAPPY, HAPPY)
+        ),
+        lesson(
+            "ex-scr", Track.EXECUTIVE, "Situation–Complication–Resolution",
+            "Minto (1987), The Pyramid Principle: Logic in Writing and Thinking",
+            "Developed at McKinsey, the Pyramid Principle argues readers absorb ideas best top-down: start with the answer, supported by grouped arguments. Its standard introduction is Situation → Complication → Resolution — the baseline, what disrupted it, and what to do.",
+            "Executives don't want the journey. One sentence of agreed baseline, then the urgent complication, then the decision. Everything else is backup.",
+            "Rewrite the first paragraph of your next update as three sentences: Situation, “However…”, then the action and timeframe.",
+            q("Which opening follows SCR?",
+                "“In March we started reviewing controls, then we interviewed 14 teams…”",
+                "“Controls met every benchmark last year. However, AI rollout has outpaced our review cycle. Moving to continuous assurance closes the gap in two quarters.”",
+                "“There are several interesting findings to walk through today.”", answer = 1,
+                why = "Baseline → disruption → resolution, without narrating how the work was done."),
+            s(MEETING, "Priya opens her audit readout: “In March we kicked off fieldwork, then we sampled 40 controls, then…” Heads drop to phones.", NERVOUS, NEUTRAL, "In March we kicked off…"),
+            s(OFFICE, "Her director rewrites slide one: Situation, Complication, Resolution. Nothing about the fieldwork.", THINKING, HAPPY),
+            s(MEETING, "Next month: “AI deployment has outpaced our review cycle. I recommend continuous assurance, live in two quarters.” The CRO asks, “What do you need?”", HAPPY, SURPRISED, "What do you need?")
+        ),
+        lesson(
+            "ex-abt", Track.EXECUTIVE, "And, But, Therefore",
+            "Olson (2015), Houston, We Have a Narrative",
+            "Scientist-turned-filmmaker Randy Olson observed that “and, and, and” delivery bores audiences, while the And–But–Therefore pattern — agreement, contradiction, consequence — carries the basic narrative structure of problem and solution.",
+            "“And” sets context. “But” creates tension — the reason anyone should care. “Therefore” is the action. If your update has no “but”, there's no story.",
+            "Before your next meeting, write your message as one ABT sentence and say it first.",
+            q("What makes ABT persuasive?", "It lists every fact", "The “but” creates tension that the “therefore” resolves", "It avoids mentioning problems", answer = 1,
+                why = "Tension is what turns information into a reason to act."),
+            s(OFFICE, "Tom's update: “We did the migration, and we trained users, and we updated the docs, and…”", NEUTRAL, THINKING, "…and, and, and…"),
+            s(OFFICE, "He tries ABT: “We've migrated 80% of workflows, but data handoffs still delay risk visibility by three weeks, so we're centralising intake in Q2.”", THINKING, SURPRISED),
+            s(MEETING, "The COO interrupts: “Three weeks? What do you need to fix that?”", HAPPY, HAPPY, "What do you need?")
+        ),
+        lesson(
+            "ex-dti", Track.EXECUTIVE, "One number, one story",
+            "Small, Loewenstein & Slovic (2007), Organizational Behavior and Human Decision Processes",
+            "People gave more to help a single identifiable child than in response to statistics about millions in need — and pairing the statistics with the child's story reduced giving compared with the story alone. Concrete examples move people in ways numbers alone don't.",
+            "Data–Tension–Insight: pick ONE metric, contrast it with where it must be, then make it tangible with one real example. Don't drown the example in ten more numbers.",
+            "Find the single metric that best shows your gap, and one real incident that illustrates it.",
+            q("What makes a metric land with executives?", "Showing ten metrics so nothing is missed", "One metric, contrasted with the target, made tangible with one example", "Describing the methodology first", answer = 1,
+                why = "A single number, a clear gap and a concrete case is memorable and actionable."),
+            s(MEETING, "Wei's slide has 14 KPIs. The committee nods politely and moves on.", NERVOUS, NEUTRAL),
+            s(OFFICE, "Her coach: “Which one number keeps you up at night?” — “Risk visibility lags 21 days. Our appetite is 5.”", THINKING, HAPPY),
+            s(MEETING, "She adds one case: a mis-booked trade that sat unseen for 19 days. The budget is approved that afternoon.", HAPPY, HAPPY, "Approved.")
+        ),
+        lesson(
+            "ex-inaction", Track.EXECUTIVE, "Frame the cost of inaction",
+            "Kahneman & Tversky (1979), Econometrica — Prospect theory",
+            "Prospect theory showed that losses loom larger than equivalent gains, and that how an outcome is framed changes choices. Later work debates how large loss aversion is in every setting, but framing effects are well replicated.",
+            "Senior leaders weigh what they stand to lose. Show the cost of doing nothing next to the upside of acting — honestly quantified, never exaggerated.",
+            "In your next proposal, add one line: “If we do nothing, by [date] we [quantified loss].”",
+            q("Which line uses contrast and stakes well?", "“This would be nice to have.”",
+                "“If we wait until Q4, our exposure grows by about 2 million; acting now caps it at 300 thousand.”",
+                "“We should probably think about it.”", answer = 1,
+                why = "It quantifies the cost of inaction and contrasts it with the cost of acting."),
+            s(MEETING, "Ahmed asks for budget “to improve vendor oversight”. The CFO: “Maybe next year.”", NERVOUS, NEUTRAL, "Maybe next year."),
+            s(OFFICE, "He reframes: twelve critical vendors unreviewed; one failure means a regulatory finding and up to 2 million in remediation.", THINKING, HAPPY),
+            s(MEETING, "Second attempt: “Waiting a year costs more than acting now.” The CFO: “Let's do it this quarter.”", HAPPY, SURPRISED, "This quarter.")
         )
     )
 
@@ -752,7 +805,31 @@ object Curriculum {
         SpeakingDrill("dr-ex-close", Track.EXECUTIVE, "Close with the ask",
             "End a presentation with a clear decision request — what, who, by when — without saying “any questions?”.",
             "To recap: option A protects the client date at a cost of 80k. I'm asking the committee to approve it today so we can start on Monday. What questions do you have?",
-            20..80, listOf(DrillCheck.CLEAR_ASK, DrillCheck.SPECIFIC, DrillCheck.NO_HEDGES, DrillCheck.CONCISE))
+            20..80, listOf(DrillCheck.CLEAR_ASK, DrillCheck.SPECIFIC, DrillCheck.NO_HEDGES, DrillCheck.CONCISE)),
+        SpeakingDrill("dr-st-abt", Track.EXECUTIVE, "Your message in one ABT sentence",
+            "Say the core message of your current project as ONE And–But–Therefore sentence.",
+            "We have standardised 80% of our global workflows and cut manual reviews by half, but fragmented data handoffs still delay risk visibility by three weeks, so we are centralising intake onto a single platform in Q2.",
+            20..60, listOf(DrillCheck.ABT_SHAPE, DrillCheck.SPECIFIC, DrillCheck.NO_HEDGES, DrillCheck.CONCISE)),
+        SpeakingDrill("dr-st-scr", Track.EXECUTIVE, "De-chronologised opening",
+            "Open a management update with the Complication and Resolution inside 20 seconds. No “first we looked at…”.",
+            "Our new AI models have outpaced our review cycle, leaving a three-month blind spot on model risk. I recommend continuous assurance, starting in Q1. Last year we met every regulatory benchmark, so this is about staying there.",
+            30..110, listOf(DrillCheck.STORY_ARC, DrillCheck.NO_JOURNEY, DrillCheck.STAKES, DrillCheck.NO_HEDGES)),
+        SpeakingDrill("dr-st-oneslide", Track.EXECUTIVE, "One slide, no bullets — 2 minutes",
+            "Pitch a decision for two minutes using one chart only. Point the room at it and let your voice carry the arc.",
+            "We are losing three weeks of risk visibility on every regional booking, and I'm asking you today to approve a single intake platform, live by Q2. " +
+                "This line shows the lag. Today it sits at 21 days. Our risk appetite says 5. That gap is the story. " +
+                "Our control environment has been strong — we met every regulatory benchmark last year. However, our booking volume has doubled since then, and data now arrives in six different handoff formats. Every format adds days before anyone can see a problem. " +
+                "Here is what that means in practice. Last quarter, one mis-booked trade sat unseen for 19 days. Unwinding it cost us 1.2 million, and it was one review away from becoming a regulatory finding. " +
+                "If we do nothing, the lag keeps growing with volume. By the end of next year we expect it to pass 30 days, and the next error will be bigger. " +
+                "The platform costs 400 thousand. It replaces the six formats with one, and it brings visibility from 21 days to 5 by Q3. That is one fifth of what a single incident cost us last quarter. " +
+                "What we give up is three months of change capacity in the operations team, and we will backfill that with two contractors. " +
+                "So the decision in front of you is simple: approve the platform today, and we start the build on Monday. If we wait, we are betting that the next error is smaller than the last one. " +
+                "I recommend we don't take that bet. What questions do you have?",
+            220..340, listOf(DrillCheck.STORY_ARC, DrillCheck.STAKES, DrillCheck.CONTRAST, DrillCheck.VISUAL_ANCHOR, DrillCheck.NO_JOURNEY, DrillCheck.CLEAR_ASK)),
+        SpeakingDrill("dr-st-stakes", Track.EXECUTIVE, "Answer “So what?”",
+            "Observation: “Vendor reviews are behind schedule.” Restate it with the financial, regulatory or reputational impact — quantified, with contrast.",
+            "Twelve critical vendors are overdue for review, against a regulatory requirement of zero. If one fails, we face an MAS finding and up to 2 million in remediation. Clearing the backlog takes four weeks and two contractors.",
+            25..90, listOf(DrillCheck.STAKES, DrillCheck.CONTRAST, DrillCheck.SPECIFIC, DrillCheck.NO_HEDGES))
     )
 
     fun drill(id: String) = drills.firstOrNull { it.id == id }

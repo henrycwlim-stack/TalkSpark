@@ -98,11 +98,26 @@ fun ExecHomeScreen(vm: SocialViewModel) {
             HubTile("⚡", "Impromptu", "PREP practice", Modifier.weight(1f)) { vm.newImpromptu(); vm.go(GrowScreen.ExecImpromptu) }
         }
 
+        Card(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable { vm.go(GrowScreen.StoryHub) },
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("📚", style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Persuasive Storytelling", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Decision-driven framing: SCR · ABT · Data–Tension–Insight. Story builder, 4 drills, pacing lab, weekly routine.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
         SectionTitle("Frameworks")
-        Frameworks.all.forEach { f -> FrameworkCard(f) { vm.newImpromptu(f.id); vm.go(GrowScreen.ExecImpromptu) } }
+        Frameworks.all.filter { it.id !in StoryFrameworkIds }.forEach { f -> FrameworkCard(f) { vm.newImpromptu(f.id); vm.go(GrowScreen.ExecImpromptu) } }
 
         SectionTitle("Story lessons")
-        Curriculum.byTrack(Track.EXECUTIVE).forEach { l ->
+        Curriculum.byTrack(Track.EXECUTIVE).filter { it.id !in StoryLessonIds }.forEach { l ->
             val done = l.id in state.completed
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp).clickable { vm.openLesson(l.id) }) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -118,7 +133,7 @@ fun ExecHomeScreen(vm: SocialViewModel) {
         }
 
         SectionTitle("Speaking drills")
-        Curriculum.drills.filter { it.track == Track.EXECUTIVE }.forEach { d ->
+        Curriculum.drills.filter { it.track == Track.EXECUTIVE && !it.id.startsWith("dr-st-") }.forEach { d ->
             val best = state.drills.filter { it.drillId == d.id }.maxOfOrNull { it.feedback.score }
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp).clickable { vm.go(GrowScreen.Drill(d.id)) }) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -142,7 +157,7 @@ fun ExecHomeScreen(vm: SocialViewModel) {
 }
 
 @Composable
-private fun FrameworkCard(f: Framework, onPractise: () -> Unit) {
+internal fun FrameworkCard(f: Framework, practiseLabel: String = "Practise with a live question", onPractise: () -> Unit) {
     var open by rememberSaveable(f.id) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable { open = !open }) {
         Column(Modifier.padding(14.dp)) {
@@ -158,7 +173,7 @@ private fun FrameworkCard(f: Framework, onPractise: () -> Unit) {
                     Text("“${f.example}”", fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
                 }
                 Text("⚠️ ${f.watchOut}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
-                FilledTonalButton(onClick = onPractise, modifier = Modifier.padding(top = 6.dp)) { Text("Practise with a live question") }
+                FilledTonalButton(onClick = onPractise, modifier = Modifier.padding(top = 6.dp)) { Text(practiseLabel) }
             } else {
                 Text("Tap to see the template", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
@@ -486,13 +501,13 @@ fun ImpromptuScreen(vm: SocialViewModel) {
 // =============================================================================== shared bits
 
 @Composable
-private fun SectionTitle(t: String) {
+internal fun SectionTitle(t: String) {
     Text(t, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 6.dp))
 }
 
 @Composable
-private fun HubTile(emoji: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
+internal fun HubTile(emoji: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
     Card(modifier.clickable { onClick() }) {
         Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(emoji, style = MaterialTheme.typography.headlineSmall)
