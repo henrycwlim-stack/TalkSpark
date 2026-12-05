@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.talkspark.social.Curriculum
+import app.talkspark.social.DrillResult
 import app.talkspark.social.SpeakingDrill
 import app.talkspark.social.Track
 import app.talkspark.ui.GrowScreen
@@ -85,26 +86,12 @@ fun DrillListScreen(vm: SocialViewModel) {
 @Composable
 fun DrillScreen(vm: SocialViewModel, drill: SpeakingDrill) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     var transcript by rememberSaveable(drill.id) { mutableStateOf("") }
     var showExample by rememberSaveable(drill.id) { mutableStateOf(false) }
 
-    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
-        val text = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-        if (res.resultCode == Activity.RESULT_OK && !text.isNullOrBlank()) {
-            transcript = text
-            vm.submitDrill(drill.id, text)
-        }
-    }
-    fun record() {
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, vm.locale.toLanguageTag())
-            putExtra(RecognizerIntent.EXTRA_PROMPT, drill.title)
-        }
-        try { speech.launch(intent) } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, "Speech recognition isn't available — type your answer instead", Toast.LENGTH_LONG).show()
-        }
+    val record = rememberSpeechInput(vm.locale, drill.title) { text ->
+        transcript = text
+        vm.submitDrill(drill, text)
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
@@ -128,35 +115,59 @@ fun DrillScreen(vm: SocialViewModel, drill: SpeakingDrill) {
                 label = { Text("…or type what you'd say") },
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp), minLines = 2
             )
-            FilledTonalButton(onClick = { vm.submitDrill(drill.id, transcript) }, enabled = transcript.isNotBlank(), modifier = Modifier.padding(top = 6.dp)) {
+            FilledTonalButton(onClick = { vm.submitDrill(drill, transcript) }, enabled = transcript.isNotBlank(), modifier = Modifier.padding(top = 6.dp)) {
                 Text("Get feedback")
             }
 
-            ui.lastDrill?.takeIf { it.drillId == drill.id }?.let { r ->
-                val fb = r.feedback
-                Card(Modifier.fillMaxWidth().padding(top = 14.dp)) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${fb.score}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold,
-                                color = if (fb.score >= 75) Safe else Spark)
-                            Text(" / 100 · ${fb.words} words · ${fb.fillers} filler${if (fb.fillers == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium)
-                        }
-                        fb.passed.forEach { Text("✅ ${it.label}", style = MaterialTheme.typography.bodyMedium) }
-                        fb.missed.forEach { Text("➕ ${it.label}: ${it.tip}", style = MaterialTheme.typography.bodyMedium) }
-                        if (ui.drillAiLoading) {
-                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Text("Coach is listening…")
-                            }
-                        }
-                        if (fb.aiNotes.isNotBlank()) {
-                            Text("💡 Coach", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
-                            Text(fb.aiNotes, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            }
+            ui.lastDrill?.takeIf { it.drillId == drill.id }?.let { r -> DrillFeedbackCard(r, ui.drillAiLoading) }
             Text("Speech is turned into text by your phone's speech recognition. Only the text is analysed.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
+        }
+    }
+}
+
+
+/** Launches Android's speech-to-text and returns the transcript (falls back to a toast if unavailable). */
+@Composable
+fun rememberSpeechInput(locale: java.util.Locale, prompt: String, onText: (String) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val text = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (res.resultCode == Activity.RESULT_OK && !text.isNullOrBlank()) onText(text)
+    }
+    return {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+        }
+        try { launcher.launch(intent) } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, "Speech recognition isn't available — type your answer instead", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+@Composable
+fun DrillFeedbackCard(r: DrillResult, aiLoading: Boolean) {
+    val fb = r.feedback
+    Card(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${fb.score}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold,
+                    color = if (fb.score >= 75) Safe else Spark)
+                Text(" / 100 · ${fb.words} words · ${fb.fillers} filler${if (fb.fillers == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium)
+            }
+            fb.passed.forEach { Text("✅ ${it.label}", style = MaterialTheme.typography.bodyMedium) }
+            fb.missed.forEach { Text("➕ ${it.label}: ${it.tip}", style = MaterialTheme.typography.bodyMedium) }
+            if (aiLoading) {
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Text("Coach is listening…")
+                }
+            }
+            if (fb.aiNotes.isNotBlank()) {
+                Text("💡 Coach", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                Text(fb.aiNotes, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

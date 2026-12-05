@@ -71,7 +71,7 @@ This tab builds breadth of knowledge so you always have something interesting to
 
 This tab teaches social skills through short illustrated stories and daily real-world practice. It is not unscripted voice role-play.
 
-**7 story courses, 35 lessons** (`social/Curriculum.kt`): Conversation Fundamentals, Charisma, Making Friends, Workplace Communication, Dating, Dating for Women, and Texting & DMs.
+**8 story courses, 41 lessons** (`social/Curriculum.kt`): Conversation Fundamentals, Charisma, Making Friends, Workplace Communication, Dating, Dating for Women, and Texting & DMs, plus Executive Presence.
 - Each lesson is a short illustrated story built around one published study. The citation is shown, e.g. Huang et al. 2017 on follow-up questions, Boothby et al. 2018 on the liking gap, Kumar & Epley 2021 on calling instead of texting.
 - After the story come the finding, why it works, a quick check question, and **something to practice today**.
 - Findings are paraphrased conservatively, and debated results (e.g. the suspension-bridge study) are flagged as such.
@@ -84,6 +84,29 @@ This tab teaches social skills through short illustrated stories and daily real-
 - **Speaking drills:** 14 drills, 2 per track. Tap and speak (Android speech-to-text), or type your answer. Offline scoring checks for a question, a reason, a specific detail, filler words, thanks, warmth, a clear invitation and length. With an AI key, a coach adds feedback and an improved version.
 - **Ask Coach:** an AI chat with saved conversation history. It's evidence-informed, refuses manipulation tactics, and suggests professional help when appropriate.
 - **Personalised coach:** pick your goals and get **Today's plan** (next lesson, scenario and drill), with lessons interleaved across your goal tracks.
+
+### Executive Presence (inside Grow)
+These tools coach high-impact communication (`social/Executive.kt`):
+- **6 story lessons**, each built on research:
+  - **BLUF:** Nielsen 2006 eye-tracking study, plus the U.S. Army standard.
+  - **PREP:** Shu & Carlson 2014, "three charms, four alarms".
+  - **Trade-off framing:** Allen 1991 meta-analysis of two-sided messages.
+  - **The honest pivot:** Rogers & Norton 2011, "The artful dodger".
+  - **Gravitas language:** Blankenship & Holtgraves 2005 on powerless language.
+  - **Calibrated confidence:** Price & Stone 2004.
+- **Frameworks:** quick-reference templates for BLUF; PREP; trade-off framing; Acknowledge → Bridge → Message; and What? So what? Now what? Each includes an example and a "watch out".
+- **Wording check:** an offline analyser that highlights weak wording (hedges, minimisers, apologies, permission-seeking, fillers, passive voice, jargon, hype words, weak closes) and suggests stronger phrases. It scores **Gravitas**, **Plain English**, **BLUF** and **speaking time**. It also includes a phrase-swap library of ~60 weak → strong examples and a one-tap "Quick fix".
+- **Impromptu practice:** random tough questions tagged by framework, a 10-second think timer, and an answer by voice or text. Scoring checks Point–Reason–Example–Point structure, BLUF, trade-off language, acknowledge-and-bridge, hedging and a clear ask.
+- **5 executive speaking drills** and a **board Q&A scenario**.
+- **AI Script Studio:** pick a context (Board/ExCo, status update, proposal, town hall, Q&A prep, speech), an audience and a length (same / 30% shorter / 1-minute). It returns a rewritten script that is natural, plain English, high-gravitas and bottom-line-first. You also get:
+  - the one-line bottom line;
+  - before → after scores;
+  - the key changes, each with the reason;
+  - 3 likely tough questions with PREP answers;
+  - delivery tips;
+  - **Rehearse aloud** (text-to-speech).
+
+  The editor never invents facts: missing evidence becomes `[ADD: …]`. Without an AI key, a deterministic offline clean-up runs instead.
 
 **Habit mechanics** (shared with Learn)
 - XP and daily streaks.

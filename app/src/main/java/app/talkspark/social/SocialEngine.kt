@@ -117,6 +117,13 @@ object SocialEngine {
             DrillCheck.POSITIVE -> POSITIVE.any { Regex("\\b$it\\b").containsMatchIn(lower) }
             DrillCheck.INVITE -> INVITE.any { it in lower }
             DrillCheck.CONCISE -> words.size in drill.targetWords || (words.size < drill.targetWords.first && words.size >= drill.targetWords.first / 2)
+            DrillCheck.BLUF_FIRST -> ExecLanguage.blufFirst(text)
+            DrillCheck.PREP_SHAPE -> prepShape(text)
+            DrillCheck.TRADE_OFF -> Regex("\\b(trade-?off|in exchange|at the cost of|the cost is|costs us|we give up|we'd give up|downside|versus|vs\\.?|on the other hand|the risk is|but it means|whereas)\\b").containsMatchIn(lower)
+            DrillCheck.BRIDGE -> Regex("\\b(fair (question|point|concern|challenge)|good question|great question|i understand|i hear|valid (point|concern)|you're right|that's right|understandably)\\b").containsMatchIn(lower) &&
+                Regex("\\b(what matters|the key (point|thing|difference)|what i can tell you|the bigger picture|what's different|here's what|what we're doing|let me focus|the real question|what i'd focus on)\\b").containsMatchIn(lower)
+            DrillCheck.NO_HEDGES -> ExecLanguage.findings(text).count { it.shift.category == ShiftCategory.HEDGE || it.shift.category == ShiftCategory.MINIMIZER } <= words.size / 60
+            DrillCheck.CLEAR_ASK -> Regex("\\b(i need|we need|i'm asking|we're asking|please (approve|confirm|review|decide)|approve|approval|sign[- ]off|decision|by (monday|tuesday|wednesday|thursday|friday|tomorrow|end of|next|\\d))").containsMatchIn(lower)
         }
 
         val passed = drill.checks.filter { passes(it) }
@@ -128,6 +135,20 @@ object SocialEngine {
     }
 
     private fun sentencesOf(s: String) = s.split(Regex("[.!?\\n]")).filter { it.isNotBlank() }
+
+    /** Point → Reason → Example → Point: a reason marker, an example/evidence marker, and a restated close. */
+    fun prepShape(text: String): Boolean {
+        val lower = text.lowercase()
+        val reason = Regex("\\b(because|since|the reason|that's why|due to)\\b").containsMatchIn(lower)
+        val example = Regex("\\b(for example|for instance|e\\.g\\.|such as|last (week|month|quarter|year)|when we|in \\d{4}|\\d+ ?%|\\d)").containsMatchIn(lower)
+        val sents = ExecLanguage.sentences(text)
+        if (sents.size < 3) return false
+        val stop = setOf("the", "a", "an", "and", "to", "of", "we", "is", "it", "that", "this", "in", "for", "on", "be", "i", "should", "will", "our")
+        fun content(s: String) = s.lowercase().split(Regex("[^a-z0-9]+")).filter { it.length > 2 && it !in stop }.toSet()
+        val overlap = content(sents.first()).intersect(content(sents.last())).size
+        val restated = overlap >= 2 || Regex("^(so|that's why|which is why|in short|bottom line|to sum up|therefore)\\b").containsMatchIn(sents.last().lowercase())
+        return reason && example && restated
+    }
 
     // ------------------------------------------------------------------ AI-powered features
 

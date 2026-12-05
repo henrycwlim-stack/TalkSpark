@@ -57,6 +57,10 @@ fun GrowRoot(vm: SocialViewModel) {
             is GrowScreen.Drill -> app.talkspark.social.Curriculum.drill(s.id)?.let { DrillScreen(vm, it) } ?: DrillListScreen(vm)
             GrowScreen.Coach -> CoachListScreen(vm)
             is GrowScreen.CoachThread -> CoachChatScreen(vm, s.id)
+            GrowScreen.Exec -> ExecHomeScreen(vm)
+            GrowScreen.ExecLanguage -> ExecLanguageScreen(vm)
+            GrowScreen.ExecStudio -> ScriptStudioScreen(vm)
+            GrowScreen.ExecImpromptu -> ImpromptuScreen(vm)
         }
         if (ui.busy) {
             Box(

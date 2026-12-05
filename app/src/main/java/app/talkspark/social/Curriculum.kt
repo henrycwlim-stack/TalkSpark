@@ -19,7 +19,7 @@ import app.talkspark.social.SceneKind.STREET
 import app.talkspark.social.SceneKind.TRAIN
 
 /**
- * Built-in curriculum: 7 tracks × 5 story lessons, each built around one published study.
+ * Built-in curriculum: 7 tracks × 5 story lessons plus 6 Executive Presence lessons, each built around one published study.
  * Findings are paraphrased conservatively; where results are debated, the lesson says so.
  */
 object Curriculum {
@@ -468,6 +468,79 @@ object Curriculum {
             s(PHONE, "Priya remembers a teacher who helped her through exams years ago.", THINKING),
             s(PHONE, "She sends a short message: “Your extra lessons got me through. I'm an engineer now — thank you.”", NERVOUS, NEUTRAL, "Thank you — truly."),
             s(PHONE, "Her old teacher replies: “You've made my whole year. I'm printing this.”", HAPPY, HAPPY, "You've made my whole year.")
+        ),
+        // ============================================================ EXECUTIVE PRESENCE
+        lesson(
+            "ex-bluf", Track.EXECUTIVE, "Bottom Line Up Front",
+            "Nielsen (2006), Nielsen Norman Group eye-tracking study — BLUF is also the U.S. Army writing standard (AR 25-50)",
+            "Eye-tracking showed people scan in an F-shaped pattern: they read the first lines carefully and skim the rest. Senior readers, short on time, behave the same way — whatever isn't up front often isn't read.",
+            "Leaders decide on the first 30 seconds. Put the decision, status or ask first; background is there for anyone who wants it.",
+            "Rewrite your next status update so the first sentence is the bottom line: decision, status or ask.",
+            q("Which opening is BLUF?", "“As you know, the project began in March and…”", "“We'll hit the 1 May date; I need sign-off on the test plan by Thursday.”", "“There are several factors to consider…”", answer = 1,
+                why = "It states the status and the ask immediately."),
+            s(MEETING, "Ravi briefs the COO. He starts with the project history, the vendor, the team changes…", NERVOUS, THINKING, "So, back in March…"),
+            s(MEETING, "Four minutes in, the COO interrupts: “Ravi — are we on track or not?”", SURPRISED, NERVOUS, "Are we on track or not?"),
+            s(MEETING, "Next week he opens with: “We're on track for 1 May. One risk, and here's my ask.” The meeting takes six minutes.", HAPPY, HAPPY, "On track — one risk, one ask.")
+        ),
+        lesson(
+            "ex-prep", Track.EXECUTIVE, "PREP: answer on your feet",
+            "Shu & Carlson (2014), Journal of Marketing — “When three charms but four alarms”",
+            "Persuasive messages peaked at three supporting claims; adding a fourth made audiences more sceptical. Tight structure beats piling on points.",
+            "PREP (Point, Reason, Example, Point) gives impromptu answers a spine: one clear point, one strong reason, one piece of evidence — then land it again. It keeps you under the “four alarms” line.",
+            "Next time someone asks your view in a meeting, pause for one breath and answer with Point–Reason–Example–Point.",
+            q("What does the second ‘P’ in PREP stand for?", "Pause", "Point — restate your answer at the end", "Proof", answer = 1,
+                why = "You close by restating your point, sharper, so it's what people remember."),
+            s(MEETING, "The CFO turns to Mei: “Hire two analysts, or invest in automation?” Mei feels her mind go blank.", NERVOUS, THINKING, "Analysts or automation?"),
+            s(MEETING, "She breathes, then: “Automation first. Because the bottleneck is reconciliation, not headcount.”", THINKING, NEUTRAL, "Automation first — here's why."),
+            s(MEETING, "“Last quarter two analysts spent 60% of their time on it. So: automate now, review hiring in June.” The CFO nods: “Do it.”", HAPPY, HAPPY, "Do it.")
+        ),
+        lesson(
+            "ex-tradeoff", Track.EXECUTIVE, "Name the trade-off",
+            "Allen (1991), Western Journal of Speech Communication — meta-analysis of one- vs two-sided messages",
+            "Two-sided messages that acknowledged the other side and then answered it were more persuasive than one-sided messages; two-sided messages that raised a downside without addressing it were less persuasive.",
+            "Executives know every option has a cost. Naming the cost yourself — then explaining why it's worth paying — reads as judgement, not salesmanship.",
+            "In your next proposal, include one sentence that starts “What we give up is…” and how you'll manage it.",
+            q("Which trade-off framing is most persuasive according to the research?", "Only list the benefits", "Mention the downside and leave it", "Acknowledge the downside, then explain why it's worth it", answer = 2,
+                why = "Refutational two-sided messages outperformed one-sided ones."),
+            s(OFFICE, "Two teams pitch for the same budget. The first lists only benefits: “zero risk, huge upside”.", HAPPY, THINKING, "Zero risk!"),
+            s(OFFICE, "Aisha pitches second: “Option A costs us two weeks. In exchange, we keep the client commitment. That's worth it, and here's how we'll recover the time.”", NEUTRAL, SURPRISED, "Here's what we give up."),
+            s(OFFICE, "The director funds Aisha: “You're the one who actually thought it through.”", HAPPY, HAPPY)
+        ),
+        lesson(
+            "ex-pivot", Track.EXECUTIVE, "The honest pivot",
+            "Rogers & Norton (2011), Journal of Experimental Psychology: Applied — “The artful dodger”",
+            "Listeners often failed to notice when a speaker answered a similar question instead of the one asked — but they did notice dodges to clearly unrelated questions, and posting the original question on screen made dodges easier to catch.",
+            "Pivoting works when it's close to the question and honest. Answer the part you can, then bridge to the context that matters. Obvious evasion destroys trust — and audiences increasingly catch it.",
+            "Prepare one tough question for your next meeting and practise: Acknowledge → answer what you can → Bridge → Message.",
+            q("When is a pivot most likely to backfire?", "When you acknowledge the question first", "When you jump to an obviously unrelated topic", "When you give a specific example", answer = 1,
+                why = "Dodges to unrelated topics were noticed and penalised."),
+            s(MEETING, "At a town hall, someone asks: “Isn't this just another failed initiative like last year?” The room goes quiet.", NEUTRAL, NERVOUS, "Another failed initiative?"),
+            s(MEETING, "Grace: “That's a fair challenge — last year's rollout did stall. What's different now is ownership and milestones.”", THINKING, SURPRISED, "Fair challenge — here's what's different."),
+            s(MEETING, "“We've hit the first two milestones on time, and I'll share progress every month.” A few people nod; the next question is about timing, not trust.", HAPPY, HAPPY)
+        ),
+        lesson(
+            "ex-powerless", Track.EXECUTIVE, "Language that signals gravitas",
+            "Blankenship & Holtgraves (2005), Journal of Language and Social Psychology",
+            "Messages containing ‘powerless’ language — hesitations, hedges and tag questions — made speakers seem less credible and their arguments less persuasive; hesitations had especially strong effects.",
+            "Small words carry status. Swap “I think we should maybe…” for “I recommend…”, “Sorry to bother you” for “Thanks for your time”, and “Does that make sense?” for “What questions do you have?”.",
+            "Today, catch yourself once using “just”, “I think” or “sorry” and restate the sentence without it.",
+            q("Which version signals more gravitas?", "“I just think maybe we could sort of delay it?”", "“I recommend we delay by two weeks.”", "“Sorry, does delaying make sense?”", answer = 1,
+                why = "No hedges, hesitations or tag questions — a clear recommendation."),
+            s(OFFICE, "Kenji emails his director: “Sorry to bother you, I just think maybe we could look at the budget? Does that make sense?”", NERVOUS, NEUTRAL, "Sorry to bother you…"),
+            s(OFFICE, "His mentor marks up the email: delete “sorry”, “just”, “maybe”, the question at the end.", THINKING, HAPPY),
+            s(OFFICE, "New version: “I recommend moving 10% of Q3 budget to automation. Can we decide on Friday?” The director replies in ten minutes: “Agreed.”", HAPPY, HAPPY, "Agreed.")
+        ),
+        lesson(
+            "ex-confidence", Track.EXECUTIVE, "Calibrated confidence",
+            "Price & Stone (2004), Journal of Behavioral Decision Making",
+            "People preferred advisors who expressed more confidence in their judgements and saw them as more knowledgeable. Other research shows overconfidence costs credibility once people see it was wrong — so the goal is confident and calibrated.",
+            "State your view plainly, then put a number on the uncertainty: “I'm 80% confident we hit May.” That sounds decisive and honest at the same time.",
+            "In your next forecast or estimate, replace “hopefully” with a confidence level and the condition that would change it.",
+            q("Which sounds both decisive and credible?", "“Hopefully we'll make it.”", "“We'll definitely make it, 100%.”", "“I'm 80% confident we'll hit May; the risk is vendor testing.”", answer = 2,
+                why = "A clear view plus an honest confidence level is calibrated confidence."),
+            s(MEETING, "Asked if the system will be ready, Lucas says, “Hopefully, if nothing goes wrong…”", NERVOUS, THINKING, "Hopefully…"),
+            s(MEETING, "His peer answers the next question: “80% confident for May. The one risk is vendor testing — I'll know by the 10th.”", HAPPY, SURPRISED, "80% confident — I'll know by the 10th."),
+            s(MEETING, "The steering committee asks her to lead the next phase.", HAPPY, HAPPY)
         )
     )
 
@@ -583,6 +656,21 @@ object Curriculum {
                     c("“No worries! How about next Saturday?”", 2, "Easy-going and concrete — a reschedule is a good sign if they accept."),
                     c("“Fine.”", 0, "That period reads as cold. Keep it light."),
                     c("Don't reply.", 1, "Not terrible, but a friendly reschedule keeps the door open.")), SceneKind.PHONE)
+            )),
+        GuidedScenario("sc-board", Track.EXECUTIVE, "The board Q&A",
+            "You've just presented a remediation plan to the board's risk committee. Questions begin.", listOf(
+                ScenarioNode("The chair leans forward:", "Bottom line — are we going to close these findings by year-end?", listOf(
+                    c("Well, there's a lot of context — the findings came from three different reviews, and…", 0, "Context first buries the answer. The chair asked for the bottom line."),
+                    c("Yes for four of the five. The fifth needs a system change that lands in February; I'll explain the interim control.", 2, "BLUF: a direct answer, the exception, and what you'll cover next."),
+                    c("I think so, hopefully, if everything goes to plan.", 1, "An answer, but the hedges undercut confidence. Give a clear view and a confidence level.")), SceneKind.MEETING),
+                ScenarioNode("A director pushes back:", "We've heard 'year-end' before. Why should we believe you this time?", listOf(
+                    c("That's a fair challenge. What's different is that each finding now has one accountable owner and a monthly checkpoint — and two are already closed.", 2, "Acknowledge, bridge to what's different, back it with evidence. A textbook honest pivot."),
+                    c("With respect, that wasn't my team last time.", 0, "Defensive and deflecting blame. Even if true, it costs gravitas."),
+                    c("We're very, very committed this time.", 1, "Commitment without evidence. Replace intensifiers with proof.")), SceneKind.MEETING),
+                ScenarioNode("Another member asks:", "Could you finish the system change faster if we gave you more budget?", listOf(
+                    c("Yes, probably, we'd find a way.", 0, "Agreeing without the trade-off sets you up to fail. Name the cost."),
+                    c("Possibly — I'd need to check.", 1, "Honest, but give them something now and a date for the full answer."),
+                    c("Partly. Another 150k brings it to January, not December, because vendor testing is the constraint. I recommend we keep February and strengthen the interim control instead.", 2, "Trade-off framing: what more money buys, what it doesn't, and a clear recommendation.")), SceneKind.MEETING)
             ))
     )
 
@@ -644,7 +732,27 @@ object Curriculum {
         SpeakingDrill("dr-fixdry", Track.TEXTING, "Fix a dry reply",
             "They texted “haha nice”. Dictate a reply that keeps the chat alive.",
             "Haha okay, important question: best late-night snack in Singapore? Go!",
-            6..30, listOf(DrillCheck.ASK_QUESTION, DrillCheck.CONCISE, DrillCheck.POSITIVE))
+            6..30, listOf(DrillCheck.ASK_QUESTION, DrillCheck.CONCISE, DrillCheck.POSITIVE)),
+        SpeakingDrill("dr-ex-bluf", Track.EXECUTIVE, "BLUF status update",
+            "Give a 30-second status on a project that's slightly behind. Bottom line first.",
+            "We'll launch on 15 May, two weeks later than planned. The vendor API changed; the fix is built and in testing. I need sign-off on the revised test plan by Thursday.",
+            25..80, listOf(DrillCheck.BLUF_FIRST, DrillCheck.SPECIFIC, DrillCheck.NO_HEDGES, DrillCheck.CLEAR_ASK)),
+        SpeakingDrill("dr-ex-prep", Track.EXECUTIVE, "Impromptu PREP answer",
+            "Your CFO asks: “Should we hire two more analysts or invest in automation?” Answer with Point–Reason–Example–Point.",
+            "Automate first. Because the bottleneck is manual reconciliation, not headcount. Last quarter, two analysts spent 60% of their time on it. So automation first, and we review hiring in June.",
+            30..110, listOf(DrillCheck.PREP_SHAPE, DrillCheck.BLUF_FIRST, DrillCheck.NO_HEDGES, DrillCheck.NO_FILLERS)),
+        SpeakingDrill("dr-ex-tradeoff", Track.EXECUTIVE, "Frame the trade-off",
+            "Recommend: ship on time with fewer features, or delay two weeks for the full set.",
+            "I recommend we ship on 1 May with core features. We give up the reporting module for three weeks, but we keep our commitment to the client, which matters most this quarter. Reporting follows on 20 May.",
+            30..110, listOf(DrillCheck.BLUF_FIRST, DrillCheck.TRADE_OFF, DrillCheck.GIVES_REASON, DrillCheck.NO_HEDGES)),
+        SpeakingDrill("dr-ex-pivot", Track.EXECUTIVE, "Pivot under pressure",
+            "A director asks: “Isn't this just another failed initiative like last year's?” Acknowledge, bridge, message.",
+            "That's a fair challenge — last year's rollout did stall. What's different now is ownership: one accountable lead and monthly milestones. We've already hit the first two on time.",
+            25..100, listOf(DrillCheck.BRIDGE, DrillCheck.SPECIFIC, DrillCheck.NO_HEDGES)),
+        SpeakingDrill("dr-ex-close", Track.EXECUTIVE, "Close with the ask",
+            "End a presentation with a clear decision request — what, who, by when — without saying “any questions?”.",
+            "To recap: option A protects the client date at a cost of 80k. I'm asking the committee to approve it today so we can start on Monday. What questions do you have?",
+            20..80, listOf(DrillCheck.CLEAR_ASK, DrillCheck.SPECIFIC, DrillCheck.NO_HEDGES, DrillCheck.CONCISE))
     )
 
     fun drill(id: String) = drills.firstOrNull { it.id == id }

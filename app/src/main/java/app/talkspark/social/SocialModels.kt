@@ -12,7 +12,8 @@ enum class Track(val label: String, val emoji: String, val blurb: String, val go
     WORKPLACE("Workplace Communication", "💼", "Feedback, requests and psychological safety", "Communicate better at work"),
     DATING("Dating", "❤️", "Connection, curiosity and chemistry", "Feel confident dating"),
     DATING_WOMEN("Dating for Women", "🌷", "Signals, pacing and choosing well", "Date with confidence and clarity (women)"),
-    TEXTING("Texting & DMs", "📱", "Tone, timing and keeping chats alive", "Text and DM with better tone")
+    TEXTING("Texting & DMs", "📱", "Tone, timing and keeping chats alive", "Text and DM with better tone"),
+    EXECUTIVE("Executive Presence", "🎩", "BLUF, PREP, trade-offs, pivots and gravitas", "Communicate with executive presence")
 }
 
 /** Illustration settings for one story scene (drawn procedurally, no image assets). */
@@ -71,7 +72,13 @@ enum class DrillCheck(val label: String, val tip: String) {
     THANKS("Expresses thanks", "Say thank you explicitly."),
     POSITIVE("Warm, positive tone", "Use at least one warm word (great, love, enjoyed, glad)."),
     INVITE("Clear invitation", "Make the ask concrete: what, when — “Would you like to…?”"),
-    CONCISE("Concise", "Keep it tight — aim for the target length.")
+    CONCISE("Concise", "Keep it tight — aim for the target length."),
+    BLUF_FIRST("Bottom line first", "Open with your answer, recommendation or status in the first sentence."),
+    PREP_SHAPE("Point–Reason–Example–Point", "State your point, give a reason (“because”), an example, then restate the point."),
+    TRADE_OFF("Names the trade-off", "Say what you gain AND what you give up (“at the cost of…”)."),
+    BRIDGE("Acknowledge & bridge", "Acknowledge the question, then bridge: “What matters most here is…”."),
+    NO_HEDGES("No hedging", "Drop “I think / maybe / just / sort of” — state it."),
+    CLEAR_ASK("Clear ask", "End with exactly what you need, from whom, by when.")
 }
 
 /** Built-in content only (not persisted), so it isn't @Serializable. */
@@ -131,7 +138,8 @@ data class SocialState(
     val generatedScenarios: List<GuidedScenario> = emptyList(),
     val drills: List<DrillResult> = emptyList(),
     val chats: List<CoachChat> = emptyList(),
-    val translations: Map<String, StoryLesson> = emptyMap()
+    val translations: Map<String, StoryLesson> = emptyMap(),
+    val scripts: List<ScriptEdit> = emptyList()
 ) {
     val activeChallenges: List<PracticeChallenge> get() = challenges.filter { it.doneAt == null }
 }

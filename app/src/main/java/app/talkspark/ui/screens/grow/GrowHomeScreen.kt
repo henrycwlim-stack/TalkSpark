@@ -117,6 +117,24 @@ fun GrowHomeScreen(vm: SocialViewModel) {
             }
         }
 
+        // ---------------- executive presence
+        item {
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clickable { vm.go(GrowScreen.Exec) },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🎩", style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Executive Presence", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("BLUF · PREP · trade-offs · pivots · gravitas wording · AI Script Studio", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("›", style = MaterialTheme.typography.titleLarge)
+                }
+            }
+        }
+
         // ---------------- tracks
         item { Title("Courses") }
         items(Track.entries.toList()) { t ->

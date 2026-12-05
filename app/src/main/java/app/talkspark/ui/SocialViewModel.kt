@@ -23,6 +23,13 @@ import app.talkspark.social.SocialRepository
 import app.talkspark.social.SocialState
 import app.talkspark.social.StoryLesson
 import app.talkspark.social.Track
+import app.talkspark.social.ImpromptuQuestion
+import app.talkspark.social.Impromptu
+import app.talkspark.social.ScriptContext
+import app.talkspark.social.ScriptEdit
+import app.talkspark.social.ScriptLength
+import app.talkspark.social.ScriptStudio
+import app.talkspark.social.SpeakingDrill
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +50,10 @@ sealed interface GrowScreen {
     data class Drill(val id: String) : GrowScreen
     data object Coach : GrowScreen
     data class CoachThread(val id: String) : GrowScreen
+    data object Exec : GrowScreen
+    data object ExecLanguage : GrowScreen
+    data object ExecStudio : GrowScreen
+    data object ExecImpromptu : GrowScreen
 }
 
 data class GrowReward(val xp: Int, val title: String, val detail: String, val streak: Int, val levelUp: Int?)
@@ -64,7 +75,9 @@ data class GrowUi(
     val lastDrill: DrillResult? = null,
     val drillAiLoading: Boolean = false,
     val coachSending: Boolean = false,
-    val message: String? = null
+    val message: String? = null,
+    val script: ScriptEdit? = null,
+    val impromptu: ImpromptuQuestion? = null
 )
 
 class SocialViewModel(app: Application) : AndroidViewModel(app) {
@@ -103,8 +116,9 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     fun back() = go(when (val s = _ui.value.screen) {
         is GrowScreen.Story -> Curriculum.byId(s.lessonId)?.let { GrowScreen.TrackList(it.track) } ?: GrowScreen.Home
         is GrowScreen.Scenario -> GrowScreen.Scenarios
-        is GrowScreen.Drill -> GrowScreen.Drills
+        is GrowScreen.Drill -> if (Curriculum.drill(s.id)?.track == Track.EXECUTIVE) GrowScreen.Exec else GrowScreen.Drills
         is GrowScreen.CoachThread -> GrowScreen.Coach
+        GrowScreen.ExecLanguage, GrowScreen.ExecStudio, GrowScreen.ExecImpromptu -> GrowScreen.Exec
         else -> GrowScreen.Home
     })
     fun consumeMessage() = _ui.update { it.copy(message = null) }
@@ -219,6 +233,10 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------ speaking drills
     fun submitDrill(drillId: String, transcript: String) {
         val drill = Curriculum.drill(drillId) ?: return
+        submitDrill(drill, transcript)
+    }
+
+    fun submitDrill(drill: SpeakingDrill, transcript: String) {
         if (transcript.isBlank()) return
         val fb = SocialEngine.score(drill, transcript)
         val result = DrillResult(drillId, transcript.trim(), fb)
@@ -237,6 +255,45 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ executive presence
+    fun newImpromptu(framework: String? = null) {
+        val current = _ui.value.impromptu
+        var q = Impromptu.random(framework)
+        repeat(4) { if (q == current) q = Impromptu.random(framework) }
+        _ui.update { it.copy(impromptu = q, lastDrill = null) }
+    }
+
+    fun editScript(text: String, context: ScriptContext, audience: String, length: ScriptLength, useAi: Boolean) {
+        if (text.isBlank()) return
+        viewModelScope.launch {
+            val result = if (useAi && aiAvailable) {
+                _ui.update { it.copy(busy = true, busyText = "Editing for executive presence…") }
+                try {
+                    ScriptStudio.edit(settings.value, text, context, audience, length)
+                } catch (e: Exception) {
+                    _ui.update { it.copy(message = "AI editor unavailable (${e.message?.take(80)}) — showing offline clean-up") }
+                    ScriptStudio.offline(text, context, audience)
+                }
+            } else ScriptStudio.offline(text, context, audience)
+            repo.update { s -> s.copy(scripts = (listOf(result) + s.scripts).take(30)) }
+            _ui.update { it.copy(busy = false, script = result) }
+            reward(15, "Script polished", result.headline.ifBlank { context.label })
+        }
+    }
+
+    fun openScript(edit: ScriptEdit?) = _ui.update { it.copy(script = edit) }
+    fun deleteScript(id: String) = viewModelScope.launch {
+        repo.update { s -> s.copy(scripts = s.scripts.filterNot { it.id == id }) }
+        _ui.update { u -> if (u.script?.id == id) u.copy(script = null) else u }
+    }
+
+    /** Read a script aloud for rehearsal (one segment per paragraph). */
+    fun rehearse(text: String) {
+        val paras = text.split(Regex("\n\s*\n|\n")).map { it.trim() }.filter { it.isNotBlank() }
+        narrator.loadSegments(paras.mapIndexed { i, p -> Narrator.Segment("Part ${i + 1}", p) }, 0.95f, locale)
+        narrator.play()
     }
 
     // ------------------------------------------------------------------ coach chat (with history)
