@@ -126,7 +126,7 @@ fun LearnHomeScreen(vm: LearnViewModel) {
                     }
                     Text(
                         if (vm.aiAvailable) "AI researches the topic live and writes lessons + mini-games (~1 min)"
-                        else "No AI key: courses are built from Wikipedia. Add a Claude or Gemini key in Settings for researched courses.",
+                        else "No AI key: courses are built from Wikipedia. Add an AI key in Profile for researched courses.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp)
                     )

@@ -300,7 +300,49 @@ data class HistoryEntry(
     val result: SuggestionResult
 )
 
-enum class AiProvider(val label: String) { CLAUDE("Claude"), GEMINI("Gemini") }
+enum class ApiKind { ANTHROPIC, GEMINI, OPENAI_COMPATIBLE }
+
+/**
+ * Supported AI providers. Grok, ChatGPT, DeepSeek, Mistral, OpenRouter and any custom endpoint all
+ * speak the OpenAI-compatible Chat Completions format, so one client covers them.
+ */
+enum class AiProvider(
+    val label: String,
+    val emoji: String,
+    val kind: ApiKind,
+    val defaultModel: String,
+    val defaultBaseUrl: String,
+    val keyUrl: String,
+    val keyHint: String,
+    val liveSearch: Boolean
+) {
+    CLAUDE("Claude", "🟠", ApiKind.ANTHROPIC, "claude-sonnet-5-5", "https://api.anthropic.com",
+        "https://console.anthropic.com/settings/keys", "sk-ant-…", true),
+    GEMINI("Gemini", "🔷", ApiKind.GEMINI, "gemini-3.8-flash", "https://generativelanguage.googleapis.com",
+        "https://aistudio.google.com/app/apikey", "AIza…", true),
+    GROK("Grok (xAI)", "✖️", ApiKind.OPENAI_COMPATIBLE, "grok-4.7", "https://api.x.ai/v1",
+        "https://console.x.ai", "xai-…", false),
+    OPENAI("ChatGPT (OpenAI)", "🟢", ApiKind.OPENAI_COMPATIBLE, "gpt-6.2-astra", "https://api.openai.com/v1",
+        "https://platform.openai.com/api-keys", "sk-…", false),
+    DEEPSEEK("DeepSeek", "🐋", ApiKind.OPENAI_COMPATIBLE, "deepseek-flash", "https://api.deepseek.com",
+        "https://platform.deepseek.com/api_keys", "sk-…", false),
+    MISTRAL("Mistral", "🌬️", ApiKind.OPENAI_COMPATIBLE, "mistral-large-latest", "https://api.mistral.ai/v1",
+        "https://console.mistral.ai/api-keys", "…", false),
+    OPENROUTER("OpenRouter (many models)", "🔀", ApiKind.OPENAI_COMPATIBLE, "openrouter/auto", "https://openrouter.ai/api/v1",
+        "https://openrouter.ai/keys", "sk-or-…", false),
+    CUSTOM("Custom (OpenAI-compatible)", "⚙️", ApiKind.OPENAI_COMPATIBLE, "", "",
+        "", "your key", false)
+}
+
+/** Key, model and endpoint for one provider, as saved in the user's profile. */
+@Serializable
+data class ProviderConfig(
+    val provider: AiProvider,
+    val apiKey: String = "",
+    val model: String = "",
+    val baseUrl: String = "",
+    val enabled: Boolean = true
+)
 
 @Serializable
 data class AppSettings(
@@ -315,12 +357,46 @@ data class AppSettings(
     val showCaution: Boolean = false,
     val defaultCity: String = "",
     val countryCode: String = "",
-    val contentLanguage: String = "English"
+    val contentLanguage: String = "English",
+    // ---- profile
+    val displayName: String = "",
+    val aboutMe: String = "",
+    // ---- multi-provider keys (Claude/Gemini also keep their legacy fields above for older installs)
+    val providerConfigs: List<ProviderConfig> = emptyList(),
+    val fallbackToOthers: Boolean = true
 ) {
-    fun keyFor(p: AiProvider): String = when (p) { AiProvider.CLAUDE -> apiKey; AiProvider.GEMINI -> geminiApiKey }
+    fun config(p: AiProvider): ProviderConfig {
+        val saved = providerConfigs.firstOrNull { it.provider == p }
+        val legacyKey = when (p) { AiProvider.CLAUDE -> apiKey; AiProvider.GEMINI -> geminiApiKey; else -> "" }
+        val legacyModel = when (p) { AiProvider.CLAUDE -> model; AiProvider.GEMINI -> geminiModel; else -> "" }
+        return ProviderConfig(
+            provider = p,
+            apiKey = saved?.apiKey?.ifBlank { null } ?: legacyKey,
+            model = saved?.model?.ifBlank { null } ?: legacyModel.ifBlank { p.defaultModel },
+            baseUrl = saved?.baseUrl?.ifBlank { null } ?: p.defaultBaseUrl,
+            enabled = saved?.enabled ?: true
+        )
+    }
 
-    /** Providers with a key, chosen one first — the other is used as a fallback if the first fails. */
-    fun aiOrder(): List<AiProvider> =
-        if (!useAi) emptyList()
-        else (listOf(provider) + AiProvider.entries.filter { it != provider }).filter { keyFor(it).isNotBlank() }
+    fun keyFor(p: AiProvider): String = config(p).apiKey
+    fun modelFor(p: AiProvider): String = config(p).model
+    fun isReady(p: AiProvider): Boolean = config(p).let { it.enabled && it.apiKey.isNotBlank() && it.model.isNotBlank() &&
+        (p.kind != ApiKind.OPENAI_COMPATIBLE || it.baseUrl.startsWith("http")) }
+
+    /** Saves a provider's config (also mirrors Claude/Gemini into their legacy fields). */
+    fun withConfig(c: ProviderConfig): AppSettings {
+        val list = providerConfigs.filterNot { it.provider == c.provider } + c
+        return when (c.provider) {
+            AiProvider.CLAUDE -> copy(providerConfigs = list, apiKey = c.apiKey, model = c.model)
+            AiProvider.GEMINI -> copy(providerConfigs = list, geminiApiKey = c.apiKey, geminiModel = c.model)
+            else -> copy(providerConfigs = list)
+        }
+    }
+
+    /** Ready providers, preferred one first; the rest are automatic fallbacks (if enabled). */
+    fun aiOrder(): List<AiProvider> {
+        if (!useAi) return emptyList()
+        val ready = (listOf(provider) + AiProvider.entries.filter { it != provider }).filter { isReady(it) }
+        return if (fallbackToOthers) ready else ready.take(1).filter { it == provider }
+    }
 }

@@ -313,7 +313,7 @@ class LearnViewModel(app: Application) : AndroidViewModel(app) {
         val c = course(courseId) ?: return
         if (q.isBlank() || _ui.value.asking) return
         if (!aiAvailable) {
-            _ui.update { it.copy(message = "Add a Claude or Gemini key in Settings to ask follow-up questions") }
+            _ui.update { it.copy(message = "Add an AI key in Profile to ask follow-up questions") }
             return
         }
         viewModelScope.launch {

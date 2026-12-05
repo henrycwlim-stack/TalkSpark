@@ -48,8 +48,9 @@ Respond with ONLY one JSON object in a ```json code block, no other prose, in ex
 Counts: 6 openers, 5 follow-ups, 5-8 hot topics, 4-6 avoid, 3 exits, 3-5 tips.
 """.trim()
 
-    fun userPrompt(input: SessionInput, situation: Situation, ctx: LiveContext, language: String = "English"): String = buildString {
+    fun userPrompt(input: SessionInput, situation: Situation, ctx: LiveContext, language: String = "English", aboutMe: String = ""): String = buildString {
         appendLine("Help me with small talk right now.")
+        if (aboutMe.isNotBlank()) appendLine("About me (the user): ${aboutMe.trim()}")
         appendLine()
         if (input.description.isNotBlank()) appendLine("My description: ${input.description.trim()}")
         appendLine("Situation: ${situation.label}")

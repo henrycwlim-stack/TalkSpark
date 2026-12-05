@@ -216,7 +216,7 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
 
     fun generateScenario(situation: String, track: Track) {
         if (situation.isBlank()) return
-        if (!aiAvailable) { _ui.update { it.copy(message = "Add a Claude or Gemini key in Settings to create custom scenarios") }; return }
+        if (!aiAvailable) { _ui.update { it.copy(message = "Add an AI key in Profile to create custom scenarios") }; return }
         viewModelScope.launch {
             _ui.update { it.copy(busy = true, busyText = "Writing your practice scenario…") }
             try {
@@ -308,7 +308,7 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     fun sendCoach(chatId: String, text: String) {
         val q = text.trim()
         if (q.isBlank() || _ui.value.coachSending) return
-        if (!aiAvailable) { _ui.update { it.copy(message = "Add a Claude or Gemini key in Settings to chat with the coach") }; return }
+        if (!aiAvailable) { _ui.update { it.copy(message = "Add an AI key in Profile to chat with the coach") }; return }
         viewModelScope.launch {
             repo.update { s ->
                 s.copy(chats = s.chats.map { c ->
@@ -323,7 +323,7 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val chat = state.value.chats.first { it.id == chatId }
                 val recent = state.value.completed.entries.sortedByDescending { it.value }.take(5).mapNotNull { Curriculum.byId(it.key)?.title }
-                val system = SocialEngine.coachSystem(language, state.value.goals, recent)
+                val system = SocialEngine.coachSystem(language, state.value.goals, recent, settings.value.aboutMe)
                 val out = AiRouter.complete(settings.value, system, chat.messages.takeLast(16).map { Turn(it.role, it.text) }, search = false, maxTokens = 900)
                 repo.update { s ->
                     s.copy(chats = s.chats.map { c ->

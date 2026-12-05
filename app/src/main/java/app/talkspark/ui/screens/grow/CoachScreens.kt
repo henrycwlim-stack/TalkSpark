@@ -60,7 +60,7 @@ fun CoachListScreen(vm: SocialViewModel) {
             Button(onClick = { vm.newChat() }, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Icon(Icons.Filled.Add, null); Text("  New conversation")
             }
-            if (!vm.aiAvailable) Text("Needs a Claude or Gemini key in Settings.", style = MaterialTheme.typography.bodySmall,
+            if (!vm.aiAvailable) Text("Needs an AI key in Profile.", style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 20.dp))
         }
         items(state.chats, key = { it.id }) { c ->

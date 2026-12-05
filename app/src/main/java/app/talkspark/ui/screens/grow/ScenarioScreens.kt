@@ -72,7 +72,7 @@ fun ScenarioListScreen(vm: SocialViewModel) {
                     Button(onClick = { vm.generateScenario(situation, track) }, enabled = situation.isNotBlank(), modifier = Modifier.padding(top = 8.dp)) {
                         Text("Create scenario")
                     }
-                    if (!vm.aiAvailable) Text("Needs a Claude or Gemini key (Settings).", style = MaterialTheme.typography.bodySmall)
+                    if (!vm.aiAvailable) Text("Needs an AI key (Profile).", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

@@ -152,7 +152,7 @@ object SocialEngine {
 
     // ------------------------------------------------------------------ AI-powered features
 
-    fun coachSystem(language: String, goals: List<Track>, recentLessons: List<String>): String = buildString {
+    fun coachSystem(language: String, goals: List<Track>, recentLessons: List<String>, aboutMe: String = ""): String = buildString {
         appendLine("You are Spark Coach, a warm, practical social-skills and emotional-intelligence coach inside the TalkSpark app.")
         appendLine("Give specific, kind, evidence-informed advice for real social situations: what to say, how to say it, and why.")
         appendLine("Keep answers under 180 words unless asked for more. Offer 1–3 example lines the user could actually say.")
@@ -160,6 +160,7 @@ object SocialEngine {
         appendLine("Values: honesty, consent and respect. Never coach manipulation, deception, pressure, 'negging' or ignoring boundaries.")
         appendLine("If the user describes severe anxiety, depression, abuse or a crisis, respond with care and suggest talking to a professional or a trusted person.")
         if (goals.isNotEmpty()) appendLine("User's goals: " + goals.joinToString { it.goal })
+        if (aboutMe.isNotBlank()) appendLine("About the user (their own words): ${aboutMe.trim()}")
         if (recentLessons.isNotEmpty()) appendLine("Lessons they've completed recently: " + recentLessons.joinToString())
         Languages.instruction(language).takeIf { it.isNotBlank() }?.let { appendLine(it.replace(" (keep JSON keys, ids and enum values in English)", "")) }
     }

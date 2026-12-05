@@ -72,7 +72,7 @@ fun GrowHomeScreen(vm: SocialViewModel) {
                 Stat("🧊", "${ls.streakFreezes}", "freezes", Modifier.weight(1f))
             }
             if (!Languages.isEnglish(settings.contentLanguage) && !vm.aiAvailable) {
-                Text("Lessons are shown in English — add an AI key in Settings to translate them into ${Languages.byName(settings.contentLanguage).label}.",
+                Text("Lessons are shown in English — add an AI key in Profile to translate them into ${Languages.byName(settings.contentLanguage).label}.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
             }

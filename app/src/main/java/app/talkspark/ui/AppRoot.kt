@@ -16,7 +16,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -54,7 +54,7 @@ enum class Tab(val label: String, val icon: ImageVector, val inNav: Boolean = tr
     LEARN("Learn", Icons.Filled.School),
     GROW("Grow", Icons.Filled.Psychology),
     PEOPLE("People", Icons.Filled.People),
-    SETTINGS("Settings", Icons.Filled.Settings),
+    SETTINGS("Profile", Icons.Filled.AccountCircle),
     HISTORY("History", Icons.Filled.History, inNav = false)   // opened from the Spark header
 }
 

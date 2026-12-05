@@ -461,7 +461,7 @@ Give 4–8 changes, 3 questions and 3 delivery tips.
             context = context, audience = audience, original = script,
             headline = ExecLanguage.sentences(cleaned).firstOrNull().orEmpty(),
             script = cleaned, changes = changes, delivery = tips,
-            engine = "Offline clean-up — add a Claude or Gemini key for a full executive rewrite"
+            engine = "Offline clean-up — add an AI key in Profile for a full executive rewrite"
         )
     }
 }

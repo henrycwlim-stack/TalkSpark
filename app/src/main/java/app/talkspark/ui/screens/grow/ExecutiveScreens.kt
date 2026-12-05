@@ -323,7 +323,7 @@ fun ScriptStudioScreen(vm: SocialViewModel) {
                         Text("Quick clean-up")
                     }
                 }
-                if (!vm.aiAvailable) Text("Add a Claude or Gemini key in Settings for the full AI executive rewrite.", style = MaterialTheme.typography.bodySmall)
+                if (!vm.aiAvailable) Text("Add an AI key in Profile for the full AI executive rewrite.", style = MaterialTheme.typography.bodySmall)
                 Text("The editor never invents facts — where evidence would help, it adds a placeholder like [ADD: figure].",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

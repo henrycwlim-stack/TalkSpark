@@ -11,8 +11,12 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import app.talkspark.ai.ClaudeService
-import app.talkspark.ai.GeminiService
+import app.talkspark.ai.AiLocation
+import app.talkspark.ai.AiParsing
+import app.talkspark.ai.AiRouter
+import app.talkspark.ai.PromptBuilder
+import app.talkspark.ai.ProviderTestResult
+import app.talkspark.ai.Turn
 import app.talkspark.data.AiProvider
 import app.talkspark.data.AppSettings
 import app.talkspark.data.GeoPoint
@@ -53,8 +57,6 @@ data class UiState(
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = Repository(app)
-    private val claude = ClaudeService()
-    private val gemini = GeminiService()
     private val learn = LearnRepository.get(app)
     private var lastContext: LiveContext? = null
 
@@ -119,7 +121,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleFavourite(line: String) = viewModelScope.launch { repo.toggleFavourite(line) }
     fun saveSettings(s: AppSettings) = viewModelScope.launch {
         repo.saveSettings(s)
-        _ui.update { it.copy(message = "Settings saved") }
+        _ui.update { it.copy(message = "Profile saved") }
+    }
+
+    // ------------------------------------------------------------------ AI provider tests (Profile)
+    private val _providerTests = MutableStateFlow<Map<AiProvider, ProviderTestResult?>>(emptyMap())
+    /** null value = test running. */
+    val providerTests: StateFlow<Map<AiProvider, ProviderTestResult?>> = _providerTests.asStateFlow()
+
+    fun testProvider(p: AiProvider, draft: AppSettings) {
+        _providerTests.update { it + (p to null) }
+        viewModelScope.launch {
+            val r = AiRouter.test(p, draft)
+            _providerTests.update { it + (p to r) }
+        }
     }
 
     fun closeResult() = _ui.update { it.copy(showResult = false) }
@@ -142,12 +157,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 var result: SuggestionResult? = null
                 val failures = mutableListOf<String>()
                 for (p in s.aiOrder()) {
-                    _ui.update { it.copy(progress = "Researching what's hot right now with ${p.label} + web search…") }
+                    _ui.update { it.copy(progress = "Researching what's hot right now with ${p.label}${if (p.liveSearch) " + web search" else ""}…") }
                     try {
-                        val ai = when (p) {
-                            AiProvider.CLAUDE -> claude.generate(s.apiKey, s.model, s.maxWebSearches, inp, situation, ctx, s.contentLanguage)
-                            AiProvider.GEMINI -> gemini.generate(s.geminiApiKey, s.geminiModel, inp, situation, ctx, s.contentLanguage)
-                        }
+                        val out = AiRouter.completeWith(
+                            p, s, PromptBuilder.SYSTEM,
+                            listOf(Turn(Turn.USER, PromptBuilder.userPrompt(inp, situation, ctx, s.contentLanguage, s.aboutMe))),
+                            search = true, maxSearches = s.maxWebSearches,
+                            location = AiLocation(ctx.city, ctx.countryCode, ctx.timeZone)
+                        )
+                        val payload = AiParsing.parse(out.text) ?: throw java.io.IOException("reply wasn't usable JSON")
+                        val ai = AiParsing.toResult(payload, situation, ctx, out.sources,
+                            if (p.liveSearch) "${p.label} + live web search" else "${p.label} + live headlines")
                         result = mergeWithLive(ai, inp, ctx, s)
                         break
                     } catch (e: Exception) {

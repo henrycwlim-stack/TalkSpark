@@ -1,6 +1,6 @@
 # TalkSpark: small talk that fits the moment
 
-The app has five tabs: **Spark** (small-talk suggestions; History is in its header), **Learn** (5-minute micro-courses), **Grow** (social-skills stories and practice), **People** and **Settings**.
+The app has five tabs: **Spark** (small-talk suggestions; History is in its header), **Learn** (5-minute micro-courses), **Grow** (social-skills stories and practice), **People** and **Profile**.
 
 An Android app (Kotlin + Jetpack Compose, Material 3) that recommends small talk based on:
 
@@ -125,14 +125,26 @@ These tools coach high-impact communication (`social/Executive.kt`):
 2. The included workflow `.github/workflows/build-apk.yml` builds automatically.
 3. Open **Actions → latest run → Artifacts → TalkSpark-debug-apk**, then download and install the APK (allow "install unknown apps").
 
-## Enable AI research
+## Profile and AI providers
 
-In **Settings → AI research**:
-1. Pick a **Preferred AI** (Claude or Gemini).
-2. Paste a **Claude API key** (console.anthropic.com), a **Gemini API key** (aistudio.google.com), or both.
-3. Keep **Use AI when a key is set** on.
+The **Profile** tab (formerly Settings) holds:
+- **About you:** your name and an optional "about me". The about-me text personalises suggestions and coaching and is only sent to your AI provider.
+- **AI providers:** add keys for any of these:
 
-The default models are `claude-sonnet-5-5` and `gemini-3.8-flash`, and both are editable. With both keys set, the preferred AI runs first and the other is an automatic backup. If both fail, the offline engine takes over and a notice explains why. The search slider (1–8 searches per spark) applies to Claude; Gemini decides its own Google searches.
+| Provider | Default model | Live web search |
+|---|---|---|
+| Claude (Anthropic) | `claude-sonnet-5-5` | ✅ server web search |
+| Gemini (Google) | `gemini-3.8-flash` | ✅ Google Search grounding |
+| Grok (xAI) | `grok-4.7` | uses the app's live headlines |
+| ChatGPT (OpenAI) | `gpt-6.2-astra` | uses the app's live headlines |
+| DeepSeek | `deepseek-flash` | uses the app's live headlines |
+| Mistral | `mistral-large-latest` | uses the app's live headlines |
+| OpenRouter (many models) | `openrouter/auto` | uses the app's live headlines |
+| Custom OpenAI-compatible (e.g. a local Ollama / LM Studio server) | you choose | uses the app's live headlines |
+
+Model names and base URLs are editable. Choose a **preferred** provider; any other provider with a key becomes an automatic backup (you can turn this off). **Test connection** sends a tiny real request and reports success, model and latency. It doesn't just check that the key looks valid.
+
+Every AI feature (Spark, Learn courses, Ask, Grow translations, scenarios, drill feedback, Ask Coach, Script Studio) goes through `ai/AiRouter.kt`. Providers without live search are told to rely on the supplied headlines and not to invent links.
 
 ## Project layout
 
@@ -141,7 +153,7 @@ app/src/main/java/app/talkspark/
 ├── data/        Models.kt (all enums + serializable models), Repository.kt (DataStore)
 ├── net/         Http, WeatherService, HolidayService, NewsService (RSS), ContextBuilder
 ├── engine/      TopicLibrary (templates), RuleEngine (scoring + assembly), SafetyFilter
-├── ai/          ClaudeService, GeminiService, AiRouter (provider fallback), AiPayload, PromptBuilder
+├── ai/          AiRouter (multi-provider + fallback + test), ClaudeService, GeminiService, OpenAiCompatService (Grok/OpenAI/DeepSeek/Mistral/OpenRouter/custom), AiPayload, PromptBuilder
 ├── social/      SocialModels, Curriculum (35 lessons, 7 scenarios, 14 drills), SocialEngine, Languages, SocialRepository
 ├── widget/      StreakWidget (home-screen widget)
 ├── learn/       LearnModels, CourseGenerator, WikiCourseBuilder, DiscoverDeck, Gamification, Narrator (TTS), InfographicRenderer, LearnRepository
