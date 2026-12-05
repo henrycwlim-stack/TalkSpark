@@ -1,0 +1,132 @@
+# TalkSpark: small talk that fits the moment
+
+The app has five tabs: **Spark** (small-talk suggestions; History is in its header), **Learn** (5-minute micro-courses), **Grow** (social-skills stories and practice), **People** and **Settings**.
+
+An Android app (Kotlin + Jetpack Compose, Material 3) that recommends small talk based on:
+
+- **Situation**: 18 presets (lift, networking, client meeting, first date, wedding, Grab ride, family gathering…), or a free-text description that's auto-classified.
+- **Environment**: venue, city/GPS, indoor/outdoor/virtual, formality, noise.
+- **Timing**: detected automatically: weekday, time of day, season (non-tropics), year-end/new-year, upcoming holidays. You also say how long you have to talk.
+- **Recipients**: one or more people, each with relationship, age group, gender, race/ethnicity, religion, role/industry, interests, culture, personality, notes and *what you talked about last time*.
+
+### How gender, race/ethnicity and religion are used
+These fields are optional and are used **only for etiquette, never to guess interests** (`engine/FaithCalendar.kt`):
+- **Festivals they may celebrate** (e.g. Hari Raya, Deepavali, Chinese New Year, Vesak, Christmas). You get an *asked, not assumed* opener ("will you be celebrating?"), a festival follow-up and the right greeting ("Selamat Hari Raya", "Gong xi fa cai"…). A stated religion overrides a cultural guess.
+- **Other faiths' holidays** are framed neutrally ("Any plans for the … public holiday?"). Solemn days like Good Friday or Qingming never get "Happy …".
+- **Fasting & food**: if Hari Raya Puasa/Eid al-Fitr is ≤30 days away and someone is Muslim, everyday food and drink lines are dropped and you get Ramadan etiquette tips. Halal, vegetarian and kosher sensitivities show up under "Steer clear of".
+- **Gender** sets pronouns for the AI and adds a "no gendered assumptions" reminder.
+- **Goal**: rapport, business, filling a silence, a first impression, warming up a meeting, reconnecting.
+
+For each "spark" it returns **openers, hot topics right now, follow-ups, graceful exits, topics to avoid, and delivery tips**. You can copy or star any line.
+
+## Live "hot topics" research
+
+| Source | What it adds | Key needed |
+|---|---|---|
+| Open-Meteo | Current weather + tomorrow's forecast for the city | No |
+| Nager.Date + built-in calendar | Upcoming public holidays & widely observed dates | No |
+| Google News RSS | Top stories, plus sections chosen by situation (business/tech for work; entertainment/sport for social), "{city} events this week", new food openings, each recipient's **interests** and **industry**, and the venue | No |
+| Claude API + `web_search` tool *(optional)* | Claude searches the web for what's genuinely topical today for that place, date, situation and person, then writes tailored lines with source links | Anthropic API key |
+| Gemini API + Google Search grounding *(optional)* | Same job using Gemini (`models.generateContent` with the `google_search` tool); grounding sources become the topic links | Gemini API key (Google AI Studio) |
+
+Every headline is auto-screened by `SafetyFilter`:
+- **SAFE**: suggested as a topic.
+- **CAUTION** (economy, health, disasters, courts…): hidden unless you enable it, and flagged "only if they raise it".
+- **AVOID** (tragedy, crime, hard politics): never suggested. It's listed under "Steer clear of" so you know what's in the air.
+
+Without an API key or a connection, the offline engine (121 curated templates scored by situation, relationship, timing, goal and formality) still works.
+
+## Follow-up memory
+
+Save people to the **People** tab. After a chat, tap the 📝 icon on the results screen to log what you discussed. Next time you talk to them, the top opener is a callback, e.g. *"Last time we spoke you mentioned your trip to Hokkaido — how did that turn out?"*
+
+## Learn: 5-minute micro-courses (new tab)
+
+This tab builds breadth of knowledge so you always have something interesting to bring up or ask about.
+
+**The learning loop**
+- **Type any topic** (a hobby, a historical event, a trend someone mentioned). The AI researches it live with web search and writes a course in about a minute. Without an AI key, a basic course is built from Wikipedia with auto-generated challenges.
+- **Discover deck:** a swipe deck (right = save, left = skip, or "Learn now"). It mixes topics from your saved People's interests, safe trending headlines and a curated library of 55 topics.
+- **Depth:** Novice, Curious, Intermediate, Advanced or Expert. Courses have 4–5 lessons of about 1 minute each.
+- **Active-recall mini-games** after every lesson: quiz, fill-the-blank, match pairs, put in order, and fix-the-mistake. Each comes with an explanation.
+- **Podcast mode:** the course is narrated by the phone's text-to-speech voice at 0.75–2×, with skip between parts.
+- **Summary infographic:** a 1080×1350 card (key points, a "bring it up" line, a question to ask, a fun fact). Save it to Pictures/TalkSpark and share it.
+- **Ask Spark:** follow-up Q&A chat that knows the course and can search for anything newer. It uses Claude or Gemini, whichever key is set.
+
+**Retention & gamification** (`learn/Gamification.kt`, pure Kotlin)
+- **XP:** +5 per lesson read, +15 for a correct first try (+5 on a retry), +50 per course × a depth multiplier (up to 1.5× at Expert), +30 per review round, and +40 per duel win (+10 for a loss).
+- **Levels and streaks:** levels at 50·(n−1)² XP. The daily streak can be saved by a Streak Freeze when you miss one day.
+- **Loot drops:** a 60% chance per course, and guaranteed on every 7-day streak. Drops are XP Pouch (common), Streak Freeze (rare), Double XP Booster (epic) or a Title (legendary).
+- **Weekly league:** Bronze → Silver → Gold → Sapphire → Diamond. The top 3 are promoted and the bottom 3 relegated each ISO week.
+- **Duels:** 5 questions drawn from your completed courses, scored at 100 per correct answer plus up to 50 for speed. Play against a rival bot (accuracy scales with your league) or **pass & play** with a friend on the same phone.
+- **Review rounds** turn your least-recently-reviewed completed topics into a refresher course.
+
+**Tie-in with small talk**
+- Every hot topic in a Spark result has a **"Learn this"** button that builds a briefing on it.
+- Completed courses feed a **"From your learning"** section in Spark results. It holds talking points from courses that match the people's interests, the situation, or what you studied recently.
+
+**What's on-device vs. needs a server:** league rivals are simulated on the phone, and duels are bot or pass-and-play. Real online leagues and remote duels need a backend with accounts. The duel and league code is isolated in `Gamification.kt`, so it could later be swapped for API calls.
+
+## Grow: social skills and emotional intelligence (new tab)
+
+This tab teaches social skills through short illustrated stories and daily real-world practice. It is not unscripted voice role-play.
+
+**7 story courses, 35 lessons** (`social/Curriculum.kt`): Conversation Fundamentals, Charisma, Making Friends, Workplace Communication, Dating, Dating for Women, and Texting & DMs.
+- Each lesson is a short illustrated story built around one published study. The citation is shown, e.g. Huang et al. 2017 on follow-up questions, Boothby et al. 2018 on the liking gap, Kumar & Epley 2021 on calling instead of texting.
+- After the story come the finding, why it works, a quick check question, and **something to practice today**.
+- Findings are paraphrased conservatively, and debated results (e.g. the suspension-bridge study) are flagged as such.
+- **Illustrations** are drawn in code (`ui/screens/grow/Illustration.kt`): 10 scene types and characters with 5 expressions, so no image assets are needed.
+- **Narration** reads the story and the research aloud with the phone's text-to-speech, and the pages follow along.
+- **Practice challenges:** "Accept challenge" adds the lesson's action to your Practice list. Checking in afterwards (😬 / 🙂 / 🤩 plus a note) earns +25 XP, because doing it in real life is the point.
+
+**Practice tools**
+- **Guided scenarios:** 7 branching scenarios (networking mixer, joining a group, deadline talk with your manager, first-date lull, ending a date kindly, reviving a dry chat…). Every choice gets feedback and a score. With an AI key you can also create a scenario for **any situation you describe**.
+- **Speaking drills:** 14 drills, 2 per track. Tap and speak (Android speech-to-text), or type your answer. Offline scoring checks for a question, a reason, a specific detail, filler words, thanks, warmth, a clear invitation and length. With an AI key, a coach adds feedback and an improved version.
+- **Ask Coach:** an AI chat with saved conversation history. It's evidence-informed, refuses manipulation tactics, and suggests professional help when appropriate.
+- **Personalised coach:** pick your goals and get **Today's plan** (next lesson, scenario and drill), with lessons interleaved across your goal tracks.
+
+**Habit mechanics** (shared with Learn)
+- XP and daily streaks.
+- **Streak freezes:** one unlocks every 7 consecutive days (max 5), and each covers one missed day.
+- **Home-screen streak widget** (`widget/StreakWidget.kt`): shows your streak, level/XP, freezes and today's practice challenge, and updates whenever progress changes.
+- **Weekly XP leaderboard with 🥇🥈🥉 rank medals.** Rivals are simulated on the device.
+
+**Multiple languages:** Settings → Language offers 14 languages. Built-in lessons are AI-translated on first open and cached. Coach, scenarios, drill feedback, Learn courses and Spark suggestions are written in that language, and narration and speech recognition switch locale too. Menus and buttons stay in English.
+
+## Build
+
+**Android Studio** (Ladybug or newer): open the folder, let Gradle sync, then run on a device. Min SDK 26, target 35, JDK 17.
+
+**No Android Studio? Use GitHub Actions:**
+1. Push this folder to a new GitHub repo.
+2. The included workflow `.github/workflows/build-apk.yml` builds automatically.
+3. Open **Actions → latest run → Artifacts → TalkSpark-debug-apk**, then download and install the APK (allow "install unknown apps").
+
+## Enable AI research
+
+In **Settings → AI research**:
+1. Pick a **Preferred AI** (Claude or Gemini).
+2. Paste a **Claude API key** (console.anthropic.com), a **Gemini API key** (aistudio.google.com), or both.
+3. Keep **Use AI when a key is set** on.
+
+The default models are `claude-sonnet-5-5` and `gemini-3.8-flash`, and both are editable. With both keys set, the preferred AI runs first and the other is an automatic backup. If both fail, the offline engine takes over and a notice explains why. The search slider (1–8 searches per spark) applies to Claude; Gemini decides its own Google searches.
+
+## Project layout
+
+```
+app/src/main/java/app/talkspark/
+├── data/        Models.kt (all enums + serializable models), Repository.kt (DataStore)
+├── net/         Http, WeatherService, HolidayService, NewsService (RSS), ContextBuilder
+├── engine/      TopicLibrary (templates), RuleEngine (scoring + assembly), SafetyFilter
+├── ai/          ClaudeService, GeminiService, AiRouter (provider fallback), AiPayload, PromptBuilder
+├── social/      SocialModels, Curriculum (35 lessons, 7 scenarios, 14 drills), SocialEngine, Languages, SocialRepository
+├── widget/      StreakWidget (home-screen widget)
+├── learn/       LearnModels, CourseGenerator, WikiCourseBuilder, DiscoverDeck, Gamification, Narrator (TTS), InfographicRenderer, LearnRepository
+└── ui/          MainViewModel, AppRoot (bottom nav), Components, theme/, screens/
+```
+
+To add your own lines, append to `TopicLibrary.all` with `o(...)` for openers, `f(...)` for follow-ups or `x(...)` for exits. Tag each line with situations, relationships, goals, formality and `Need`s (e.g. `Need.RAIN`, `Need.HOLIDAY`, `Need.INTEREST`). A line only shows when all its needs are met.
+
+## Privacy
+
+People, history, saved lines and the API key are stored only in the app's private DataStore (`allowBackup=false`). With AI on, the situation and recipient details you enter are sent to the provider you chose (Anthropic or Google). The keys are stored in plain app-private storage. That's fine for personal use, but move it to the Android Keystore or a backend proxy before distributing the app.
